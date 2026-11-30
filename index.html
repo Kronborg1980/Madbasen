@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0b0d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MadBasen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d1a; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10); --line:rgba(255,255,255,.12);
+  --txt:#f3f4ff; --mut:#9aa0c3; --kcal:#ff7a59; --p:#5ee0c1; --c:#ffd166; --f:#b38cff; --water:#4cc9f0; --ok:#7ef29d; --bad:#ff5c7a;
+  --r:22px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Outfit,system-ui,sans-serif;min-height:100%;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
+  radial-gradient(40% 35% at 15% 10%,rgba(255,122,89,.35),transparent 70%),
+  radial-gradient(35% 30% at 90% 20%,rgba(179,140,255,.30),transparent 70%),
+  radial-gradient(45% 40% at 70% 95%,rgba(94,224,193,.25),transparent 70%),
+  radial-gradient(30% 30% at 10% 80%,rgba(76,201,240,.22),transparent 70%);
+  filter:blur(20px);animation:aur 22s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(3%,-4%,0) rotate(8deg) scale(1.08)}}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--txt);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,255,255,.35)}
+select option{background:#1a1d33}
+.app{max-width:520px;margin:0 auto;padding:16px 16px calc(110px + var(--safe-b))}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px}
+.brand{font-weight:800;font-size:24px;letter-spacing:-.5px}
+.brand span{background:linear-gradient(90deg,var(--kcal),var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.streak{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.datebar{display:flex;align-items:center;justify-content:space-between;padding:8px;margin-bottom:14px}
+.datebar button{width:40px;height:40px;border-radius:12px;font-size:20px}
+.datebar button:active{background:var(--glass2)}
+.datebar .d{font-weight:600;text-align:center}.datebar .d small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.hero{padding:20px;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .big{font-size:32px;font-weight:800;line-height:1}
+.ring .lbl{font-size:12px;color:var(--mut);margin-top:4px}
+.macros{display:flex;flex-direction:column;gap:12px}
+.mac .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.mac .row b{font-weight:600}.mac .row span{color:var(--mut)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.kpi{padding:12px;text-align:center}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
+.water{padding:16px;margin-bottom:14px}
+.water .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.water .top b{font-size:16px}.water .top span{color:var(--mut);font-size:13px}
+.glasses{display:flex;flex-wrap:wrap;gap:8px}
+.gl{width:34px;height:42px;border-radius:6px 6px 10px 10px;border:2px solid rgba(76,201,240,.5);position:relative;overflow:hidden;transition:transform .15s}
+.gl:active{transform:scale(.9)}
+.gl::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--water),#3a86ff);transition:height .4s}
+.gl.on::after{height:85%}
+.meal{padding:14px 16px;margin-bottom:12px}
+.meal h3{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+.meal h3 span{color:var(--mut);font-weight:400;font-size:14px}
+.meal .add{font-size:13px;color:var(--mut);padding:6px 10px;border-radius:10px;border:1px dashed var(--line);margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.item:first-of-type{border-top:0}
+.item .th{width:44px;height:44px;border-radius:12px;background:var(--glass2);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden}
+.item .th img{width:100%;height:100%;object-fit:cover}
+.item .nm{flex:1;min-width:0}.item .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .nm small{color:var(--mut);font-size:12px}
+.item .kc{font-weight:700;color:var(--kcal);white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.empty .e{font-size:44px;display:block;margin-bottom:6px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));width:min(488px,calc(100% - 28px));display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;padding:8px;z-index:20}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:6px 0;border-radius:14px}
+nav button .i{font-size:20px;filter:grayscale(1) opacity(.7)}
+nav button.on{color:var(--txt)}nav button.on .i{filter:none}
+.fab{width:68px;height:68px;margin:-34px auto 0;border-radius:50%;background:linear-gradient(135deg,var(--kcal),var(--f));box-shadow:0 10px 30px rgba(255,122,89,.45),inset 0 1px 0 rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:30px;transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.view{display:none;animation:fade .35s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,6,14,.6);backdrop-filter:blur(4px);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);max-height:92vh;overflow:auto;z-index:41;background:rgba(22,24,44,.92);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--safe-b));transition:transform .35s cubic-bezier(.2,.9,.3,1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.sheet.on{transform:translate(-50%,0)}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:4px auto 14px}
+.sheet h2{margin:0 0 14px;font-size:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:18px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-align:left;transition:transform .12s}
+.opt:active{transform:scale(.97)}
+.opt .i{font-size:28px;display:block;margin-bottom:8px}.opt b{display:block}.opt small{color:var(--mut);font-size:12px}
+.opt.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(255,122,89,.25),rgba(179,140,255,.25))}
+.opt.wide .i{margin:0}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:600;font-size:16px;background:linear-gradient(135deg,var(--kcal),var(--f));box-shadow:0 8px 24px rgba(255,122,89,.3)}
+.btn.ghost{background:var(--glass);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);white-space:nowrap;font-size:14px}
+.chip.on{background:var(--txt);color:var(--bg);font-weight:600}
+.preview{width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-bottom:12px;display:block}
+.ritem{padding:12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);margin-bottom:10px}
+.ritem .h{display:flex;gap:10px;align-items:center}
+.ritem .h input{flex:1;padding:8px 10px;font-weight:600}
+.ritem .h .em{font-size:24px}
+.ritem .x{width:34px;height:34px;border-radius:10px;color:var(--mut);font-size:18px}
+.ritem .g{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.ritem .g input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--kcal)}
+.ritem .g input[type=number]{width:84px;padding:8px;text-align:center}
+.ritem .n{display:flex;gap:12px;font-size:13px;color:var(--mut)}
+.ritem .n b{color:var(--kcal)}
+.sum{display:flex;justify-content:space-between;padding:14px 16px;border-radius:16px;background:rgba(255,122,89,.12);border:1px solid rgba(255,122,89,.3);margin:4px 0 14px;font-size:14px}
+.sum b{font-size:20px;color:var(--kcal)}
+.loader{text-align:center;padding:30px 0}
+.scan{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;border:3px solid transparent;border-top-color:var(--kcal);border-right-color:var(--f);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader p{color:var(--mut);margin:4px 0}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,209,102,.18);color:var(--c);margin-left:6px;vertical-align:middle}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:18px;margin-bottom:14px}.card h3{margin:0 0 12px;font-size:17px}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 0;border-radius:11px;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--glass2);color:var(--txt);font-weight:600}
+.chart svg{width:100%;height:auto;display:block}
+.statrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{padding:14px}.stat span{color:var(--mut);font-size:12px}.stat b{display:block;font-size:22px;margin-top:2px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);padding:12px 18px;border-radius:16px;background:rgba(30,32,58,.95);border:1px solid var(--line);z-index:60;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);font-size:14px;max-width:90%;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.favs .item{cursor:pointer}
+.small{font-size:12px;color:var(--mut);line-height:1.5}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.hdr2{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}
+.hdr2 h2{margin:0;font-size:20px}
+.list-day{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
+.list-day:first-child{border-top:0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Mad<span>Basen</span></div>
+    <div class="streak glass" id="streak">🔥 0</div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view on" id="v-home">
+    <div class="datebar glass">
+      <button id="prevDay" aria-label="Forrige dag">‹</button>
+      <div class="d" id="dateLbl">I dag<small></small></div>
+      <button id="nextDay" aria-label="Næste dag">›</button>
+    </div>
+    <div class="hero glass">
+      <div class="ring">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#b38cff"/></linearGradient></defs>
+          <circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>
+          <circle id="ringArc" cx="75" cy="75" r="64" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.3,1)"/>
+        </svg>
+        <div class="mid"><div class="big" id="kLeft">0</div><div class="lbl" id="kLbl">kcal tilbage</div></div>
+      </div>
+      <div class="macros">
+        <div class="mac"><div class="row"><b>Protein</b><span id="pT">0 / 0 g</span></div><div class="bar"><i id="pB" style="background:var(--p)"></i></div></div>
+        <div class="mac"><div class="row"><b>Kulhydrat</b><span id="cT">0 / 0 g</span></div><div class="bar"><i id="cB" style="background:var(--c)"></i></div></div>
+        <div class="mac"><div class="row"><b>Fedt</b><span id="fT">0 / 0 g</span></div><div class="bar"><i id="fB" style="background:var(--f)"></i></div></div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi glass"><b id="kEaten">0</b><span>spist</span></div>
+      <div class="kpi glass"><b id="kGoal">0</b><span>mål</span></div>
+      <div class="kpi glass"><b id="kCount">0</b><span>registreringer</span></div>
+    </div>
+    <div class="water glass">
+      <div class="top"><b>💧 Vand</b><span id="wTxt">0 / 2000 ml</span></div>
+      <div class="glasses" id="glasses"></div>
+    </div>
+    <div id="meals"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="v-stats">
+    <div class="hdr2"><h2>Statistik</h2></div>
+    <div class="seg" id="rangeSeg"><button data-r="7" class="on">7 dage</button><button data-r="30">30 dage</button><button data-r="90">90 dage</button></div>
+    <div class="card glass chart"><h3>Kalorier pr. dag</h3><div id="kChart"></div></div>
+    <div class="statrow">
+      <div class="stat glass"><span>Gns. kcal/dag</span><b id="sAvg">–</b></div>
+      <div class="stat glass"><span>Dage inden for mål</span><b id="sHit">–</b></div>
+      <div class="stat glass"><span>Gns. protein</span><b id="sP">–</b></div>
+      <div class="stat glass"><span>Gns. vand</span><b id="sW">–</b></div>
+    </div>
+    <div class="card glass chart" style="margin-top:14px"><h3>Makrofordeling</h3><div id="macroChart"></div></div>
+    <div class="card glass chart">
+      <div class="hdr2" style="margin:0 0 10px"><h3 style="margin:0">Vægt</h3><button class="chip" id="addWeight">+ Vej dig</button></div>
+      <div id="wChart"></div>
+    </div>
+    <div class="card glass"><h3>Dine top-fødevarer</h3><div id="topFoods"></div></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section class="view" id="v-favs">
+    <div class="hdr2"><h2>Favoritter</h2></div>
+    <p class="small" style="margin:0 2px 12px">Tryk ⭐ når du gemmer et måltid – så kan du logge det igen med ét tryk.</p>
+    <div class="card glass favs" id="favList"></div>
+    <div class="hdr2"><h2>Seneste</h2></div>
+    <div class="card glass favs" id="recentList"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="v-profile">
+    <div class="hdr2"><h2>Profil & mål</h2></div>
+    <div class="card glass">
+      <div class="field"><label>Navn</label><input id="pName" placeholder="Dit navn"></div>
+      <div class="two">
+        <div class="field"><label>Køn</label><select id="pSex"><option value="m">Mand</option><option value="f">Kvinde</option></select></div>
+        <div class="field"><label>Alder</label><input id="pAge" type="number" inputmode="numeric" min="12" max="100"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>Højde (cm)</label><input id="pH" type="number" inputmode="numeric"></div>
+        <div class="field"><label>Vægt (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
+      </div>
+      <div class="field"><label>Aktivitet</label><select id="pAct">
+        <option value="1.2">Stillesiddende</option><option value="1.375">Let aktiv (1–3 x/uge)</option>
+        <option value="1.55">Moderat aktiv (3–5 x/uge)</option><option value="1.725">Meget aktiv (6–7 x/uge)</option><option value="1.9">Ekstremt aktiv / fysisk arbejde</option></select></div>
+      <label class="small" style="margin-left:4px">Mål</label>
+      <div class="seg" id="goalSeg" style="margin-top:6px"><button data-g="lose">Tabe</button><button data-g="keep" class="on">Holde</button><button data-g="gain">Tage på</button></div>
+      <div class="sum" style="margin-bottom:10px"><span>Anbefalet dagligt</span><b id="recK">–</b></div>
+      <div class="two">
+        <div class="field"><label>Eget kaloriemål (valgfrit)</label><input id="pK" type="number" inputmode="numeric" placeholder="auto"></div>
+        <div class="field"><label>Vandmål (ml)</label><input id="pWater" type="number" inputmode="numeric" step="250"></div>
+      </div>
+      <button class="btn" id="saveProfile">Gem profil</button>
+      <p class="small" style="margin:12px 4px 0">Beregnet med Mifflin-St Jeor. Tallene er vejledende – AI'ens kalorier er skøn, så ret gerne gram til, før du gemmer.</p>
+    </div>
+    <div class="card glass">
+      <h3>Data</h3>
+      <div class="two"><button class="btn ghost" id="exportBtn">⬇️ Eksportér</button><button class="btn ghost" id="importBtn">⬆️ Importér</button></div>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <div class="field" style="margin-top:12px"><label>AI-server (Cloudflare Worker URL)</label><input id="pApi" placeholder="https://madbasen-ai.….workers.dev"></div>
+      <button class="btn ghost" id="testApi">Test forbindelse</button>
+      <p class="small" id="apiStatus" style="margin:8px 4px 0"></p>
+    </div>
+  </section>
+</div>
+
+<nav class="glass">
+  <button data-v="home" class="on"><span class="i">🏠</span>I dag</button>
+  <button data-v="stats"><span class="i">📊</span>Statistik</button>
+  <button class="fab" id="fab" aria-label="Log mad">📸</button>
+  <button data-v="favs"><span class="i">⭐</span>Favoritter</button>
+  <button data-v="profile"><span class="i">👤</span>Profil</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="galInput" accept="image/*" hidden>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+(() => {
+"use strict";
+/* ---------- config ---------- */
+const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
+const KEY = "madbasen.v1";
+const MEALS = [
+  { id:"breakfast", name:"Morgenmad", e:"🥐" },
+  { id:"lunch", name:"Frokost", e:"🥪" },
+  { id:"dinner", name:"Aftensmad", e:"🍝" },
+  { id:"snack", name:"Snacks & drikke", e:"🍎" }
+];
+
+/* ---------- state ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const dkey = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+const r0 = (n) => Math.round(Number(n) || 0);
+
+function load(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  return Object.assign({
+    profile:{ name:"", sex:"m", age:35, h:178, w:80, act:1.375, goal:"keep", kcal:null, water:2000, api:"" },
+    days:{}, favorites:[], weights:[]
+  }, s || {});
+}
+let S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("⚠️ Kunne ikke gemme – lageret er fuldt"); } }
+let cur = dkey(new Date());
+const day = (k=cur) => (S.days[k] ||= { entries:[], water:0 });
+const api = () => (S.profile.api || DEFAULT_API).replace(/\/+$/, "");
+
+/* ---------- goals ---------- */
+function recommended(p=S.profile){
+  const bmr = 10*p.w + 6.25*p.h - 5*p.age + (p.sex === "f" ? -161 : 5);
+  let k = bmr * Number(p.act);
+  if (p.goal === "lose") k -= 500;
+  if (p.goal === "gain") k += 300;
+  const floor = p.sex === "f" ? 1200 : 1500; /* never suggest a crash diet */
+  return Math.max(floor, Math.round(k / 10) * 10);
+}
+function goals(){
+  const p = S.profile;
+  const kcal = p.kcal || recommended();
+  const protein = Math.round(Math.max(1.6 * p.w, kcal * 0.25 / 4));
+  const fat = Math.round(kcal * 0.30 / 9);
+  const carbs = Math.max(0, Math.round((kcal - protein*4 - fat*9) / 4));
+  return { kcal, protein, carbs, fat, water: p.water || 2000 };
+}
+const totals = (k=cur) => day(k).entries.reduce((a, e) => (a.kcal += e.kcal, a.p += e.p, a.c += e.c, a.f += e.f, a), { kcal:0, p:0, c:0, f:0 });
+
+/* ---------- UI helpers ---------- */
+let tt;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+function openSheet(html){ $("#sheetBody").innerHTML = html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); $("#sheet").scrollTop = 0; }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); stopCam(); }
+$("#sheetBg").onclick = closeSheet;
+const buzz = (ms=12) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+
+/* ---------- render: home ---------- */
+function renderHome(){
+  const g = goals(), t = totals(), d = day();
+  const today = dkey(new Date());
+  const dt = new Date(cur + "T12:00:00");
+  const rel = cur === today ? "I dag" : cur === dkey(Date.now() - 864e5) ? "I går" : dt.toLocaleDateString("da-DK", { weekday:"long" });
+  $("#dateLbl").innerHTML = esc(rel.charAt(0).toUpperCase() + rel.slice(1)) + "<small>" + dt.toLocaleDateString("da-DK", { day:"numeric", month:"long", year:"numeric" }) + "</small>";
+  $("#nextDay").style.visibility = cur >= today ? "hidden" : "visible";
+
+  const left = g.kcal - r0(t.kcal);
+  $("#kLeft").textContent = Math.abs(left).toLocaleString("da-DK");
+  $("#kLbl").textContent = left >= 0 ? "kcal tilbage" : "kcal over mål";
+  $("#kLeft").style.color = left >= 0 ? "" : "var(--bad)";
+  const frac = Math.min(1, t.kcal / g.kcal);
+  $("#ringArc").style.strokeDashoffset = 402 * (1 - frac);
+  $("#kEaten").textContent = r0(t.kcal).toLocaleString("da-DK");
+  $("#kGoal").textContent = g.kcal.toLocaleString("da-DK");
+  $("#kCount").textContent = d.entries.length;
+  [["p","protein"],["c","carbs"],["f","fat"]].forEach(([k, gk]) => {
+    $("#" + k + "T").textContent = r0(t[k]) + " / " + g[gk] + " g";
+    $("#" + k + "B").style.width = Math.min(100, t[k] / g[gk] * 100) + "%";
+  });
+
+  /* water */
+  const n = Math.max(8, Math.ceil(g.water / 250));
+  const on = Math.round(d.water / 250);
+  $("#wTxt").textContent = d.water + " / " + g.water + " ml";
+  $("#glasses").innerHTML = Array.from({ length:n }, (_, i) => `<button class="gl ${i < on ? "on" : ""}" data-i="${i}" aria-label="Glas ${i+1}"></button>`).join("");
+
+  /* meals */
+  $("#meals").innerHTML = MEALS.map(m => {
+    const es = d.entries.filter(e => e.meal === m.id);
+    const kc = es.reduce((a, e) => a + e.kcal, 0);
+    return `<div class="meal glass"><h3>${m.e} ${m.name}<span>${r0(kc)} kcal</span></h3>
+      ${es.map(itemRow).join("")}
+      <button class="add" data-add="${m.id}">+ Tilføj</button></div>`;
+  }).join("");
+  renderStreak();
+}
+function itemRow(e){
+  const th = e.photo ? `<img src="${e.photo}" alt="">` : esc(e.emoji || "🍽️");
+  return `<div class="item" data-edit="${e.id}"><div class="th">${th}</div>
+    <div class="nm"><b>${esc(e.name)}</b><small>${r0(e.grams)} ${e.drink ? "ml" : "g"} · P ${r0(e.p)} · K ${r0(e.c)} · F ${r0(e.f)}</small></div>
+    <div class="kc">${r0(e.kcal)}</div></div>`;
+}
+function renderStreak(){
+  let s = 0; const d = new Date();
+  if (!(S.days[dkey(d)]?.entries.length)) d.setDate(d.getDate() - 1);
+  while (S.days[dkey(d)]?.entries.length) { s++; d.setDate(d.getDate() - 1); }
+  $("#streak").textContent = "🔥 " + s + (s === 1 ? " dag" : " dage");
+}
+
+$("#prevDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() - 1); cur = dkey(d); renderHome(); };
+$("#nextDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() + 1); cur = dkey(d); renderHome(); };
+$("#glasses").onclick = (ev) => {
+  const b = ev.target.closest(".gl"); if (!b) return;
+  const i = +b.dataset.i, d = day();
+  const was = d.water;
+  d.water = (Math.round(d.water / 250) === i + 1) ? i * 250 : (i + 1) * 250;
+  buzz(); save(); renderHome();
+  if (was < goals().water && d.water >= goals().water) { confetti(); toast("💧 Vandmål nået – flot!"); }
+};
+$("#meals").onclick = (ev) => {
+  const a = ev.target.closest("[data-add]"); if (a) return openLogMenu(a.dataset.add);
+  const it = ev.target.closest("[data-edit]"); if (it) editEntry(it.dataset.edit);
+};
+
+/* ---------- log menu ---------- */
+function guessMeal(){
+  const h = new Date().getHours();
+  return h < 10 ? "breakfast" : h < 14 ? "lunch" : h >= 17 && h < 21 ? "dinner" : "snack";
+}
+let pendingMeal = guessMeal();
+function openLogMenu(meal){
+  pendingMeal = meal || guessMeal();
+  openSheet(`<h2>Hvad har du spist?</h2>
+    <div class="opts">
+      <button class="opt wide" id="oCam"><span class="i">📸</span><div><b>Tag et billede</b><small>AI finder maden og regner kalorierne ud</small></div></button>
+      <button class="opt" id="oGal"><span class="i">🖼️</span><b>Fra galleri</b><small>Vælg et billede</small></button>
+      <button class="opt" id="oTxt"><span class="i">✍️</span><b>Skriv det</b><small>"2 æg og en latte"</small></button>
+      <button class="opt" id="oBar"><span class="i">🏷️</span><b>Stregkode</b><small>Scan en vare</small></button>
+      <button class="opt" id="oFav"><span class="i">⭐</span><b>Favoritter</b><small>Log igen</small></button>
+    </div>`);
+  $("#oCam").onclick = () => $("#camInput").click();
+  $("#oGal").onclick = () => $("#galInput").click();
+  $("#oTxt").onclick = textLog;
+  $("#oBar").onclick = barcodeLog;
+  $("#oFav").onclick = () => { closeSheet(); go("favs"); };
+}
+$("#fab").onclick = () => { buzz(); openLogMenu(cur === dkey(new Date()) ? guessMeal() : "dinner"); };
+
+/* ---------- photo → AI ---------- */
+["camInput", "galInput"].forEach(id => $("#" + id).onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  try {
+    const big = await shrink(f, 1024, 0.82);
+    const thumb = await shrink(f, 160, 0.7);
+    photoFlow(big, thumb);
+  } catch { toast("Kunne ikke læse billedet"); }
+});
+function shrink(file, max, q){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+const TIPS = ["Kigger på tallerkenen…", "Genkender ingredienserne…", "Anslår portionsstørrelser…", "Regner kalorier og makroer ud…", "Næsten færdig…"];
+function loading(img){
+  openSheet(`${img ? `<img class="preview" src="${img}" alt="">` : ""}<div class="loader"><div class="scan"></div><p id="tip">${TIPS[0]}</p></div>`);
+  let i = 0; const iv = setInterval(() => { const t = $("#tip"); if (!t) return clearInterval(iv); t.textContent = TIPS[++i % TIPS.length]; }, 1400);
+  return () => clearInterval(iv);
+}
+async function callAI(payload){
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(api(), { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload), signal:ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(j.items)) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  } finally { clearTimeout(to); }
+}
+async function photoFlow(big, thumb, hint=""){
+  const stop = loading(big);
+  let res, demo = false;
+  try { res = await callAI({ image:big, hint }); }
+  catch (e) { res = demoResult(); demo = true; }
+  stop();
+  if (!res.items.length) {
+    openSheet(`<img class="preview" src="${big}" alt=""><div class="empty"><span class="e">🤔</span>Jeg kunne ikke finde mad på billedet.</div>
+      <div class="field"><label>Hjælp AI'en på vej</label><input id="hint" placeholder="fx 'kyllingesalat med pasta'"></div>
+      <button class="btn" id="retry">Prøv igen</button>`);
+    $("#retry").onclick = () => photoFlow(big, thumb, $("#hint").value);
+    return;
+  }
+  review(res, { photo:thumb, big, demo });
+}
+function demoResult(){
+  return { meal:"Demo: rugbrød med pålæg", items:[
+    { name:"Rugbrød", emoji:"🍞", grams:100, kcal:210, protein:7, carbs:38, fat:3 },
+    { name:"Leverpostej", emoji:"🥫", grams:40, kcal:100, protein:4, carbs:2, fat:8 },
+    { name:"Agurk", emoji:"🥒", grams:30, kcal:4, protein:0, carbs:1, fat:0 },
+    { name:"Glas mælk", emoji:"🥛", grams:250, kcal:115, protein:9, carbs:12, fat:4, drink:true }
+  ]};
+}
+
+/* ---------- text → AI ---------- */
+function textLog(){
+  openSheet(`<h2>Skriv hvad du spiste</h2>
+    <div class="field"><textarea id="txt" rows="3" placeholder="fx: 2 spejlæg, 1 skive rugbrød med smør og en stor latte"></textarea></div>
+    <button class="btn" id="go">✨ Beregn</button>
+    <p class="small" style="margin-top:10px">Tip: jo mere præcist (mængder, størrelse), jo bedre bliver tallene.</p>`);
+  setTimeout(() => $("#txt")?.focus(), 350);
+  $("#go").onclick = async () => {
+    const text = $("#txt").value.trim(); if (!text) return;
+    const stop = loading();
+    let res, demo = false;
+    try { res = await callAI({ text }); } catch { res = demoResult(); demo = true; }
+    stop(); review(res, { demo });
+  };
+}
+
+/* ---------- review & save ---------- */
+let R = null;
+function review(res, opt={}){
+  R = { meal:pendingMeal, title:res.meal || "", photo:opt.photo || "", fav:false, demo:!!opt.demo,
+        items:res.items.map(x => ({ name:x.name, emoji:x.emoji || "🍽️", drink:!!x.drink, grams:r0(x.grams) || 100, base:{ g:r0(x.grams) || 100, k:+x.kcal || 0, p:+x.protein || 0, c:+x.carbs || 0, f:+x.fat || 0 } })) };
+  drawReview(opt.big);
+}
+function scaled(it){ const s = it.grams / it.base.g; return { kcal:it.base.k*s, p:it.base.p*s, c:it.base.c*s, f:it.base.f*s }; }
+function drawReview(big){
+  const tot = R.items.reduce((a, it) => { const v = scaled(it); a.k += v.kcal; a.p += v.p; a.c += v.c; a.f += v.f; return a; }, { k:0, p:0, c:0, f:0 });
+  openSheet(`${big ? `<img class="preview" src="${big}" alt="">` : ""}
+    <h2>${esc(R.title || "Dit måltid")}${R.demo ? '<span class="tag">demo – AI ikke forbundet</span>' : ""}</h2>
+    <div class="chips" id="mealChips">${MEALS.map(m => `<button class="chip ${m.id === R.meal ? "on" : ""}" data-m="${m.id}">${m.e} ${m.name}</button>`).join("")}</div>
+    <div id="rItems">${R.items.map((it, i) => { const v = scaled(it); const max = Math.max(500, it.base.g * 3); return `
+      <div class="ritem" data-i="${i}">
+        <div class="h"><span class="em">${esc(it.emoji)}</span><input value="${esc(it.name)}" data-k="name"><button class="x" data-del="${i}" aria-label="Fjern">✕</button></div>
+        <div class="g"><input type="range" min="0" max="${max}" step="5" value="${it.grams}" data-k="range"><input type="number" inputmode="numeric" value="${it.grams}" data-k="grams"><span class="small">${it.drink ? "ml" : "g"}</span></div>
+        <div class="n"><span><b>${r0(v.kcal)}</b> kcal</span><span>P ${r0(v.p)}</span><span>K ${r0(v.c)}</span><span>F ${r0(v.f)}</span></div>
+      </div>`; }).join("")}</div>
+    <button class="add chip" id="addItem" style="margin-bottom:12px">+ Tilføj fødevare</button>
+    <div class="sum"><span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b></div>
+    <div class="two"><button class="btn ghost" id="favT">${R.fav ? "⭐ Favorit" : "☆ Gem som favorit"}</button><button class="btn" id="saveMeal">Gem måltid</button></div>`);
+  const box = $("#rItems");
+  box.oninput = (ev) => {
+    const row = ev.target.closest(".ritem"); if (!row) return;
+    const it = R.items[+row.dataset.i], k = ev.target.dataset.k;
+    if (k === "name") { it.name = ev.target.value; return; }
+    it.grams = Math.max(0, r0(ev.target.value));
+    if (k === "range") $("[data-k=grams]", row).value = it.grams; else $("[data-k=range]", row).value = it.grams;
+    const v = scaled(it);
+    $(".n", row).innerHTML = `<span><b>${r0(v.kcal)}</b> kcal</span><span>P ${r0(v.p)}</span><span>K ${r0(v.c)}</span><span>F ${r0(v.f)}</span>`;
+    const tot = R.items.reduce((a, x) => { const s = scaled(x); a.k += s.kcal; a.p += s.p; a.c += s.c; a.f += s.f; return a; }, { k:0, p:0, c:0, f:0 });
+    $(".sum").innerHTML = `<span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b>`;
+  };
+  box.onclick = (ev) => { const d = ev.target.closest("[data-del]"); if (d) { R.items.splice(+d.dataset.del, 1); drawReview(big); } };
+  $("#mealChips").onclick = (ev) => { const c = ev.target.closest("[data-m]"); if (c) { R.meal = c.dataset.m; $$(".chip", $("#mealChips")).forEach(x => x.classList.toggle("on", x === c)); } };
+  $("#favT").onclick = () => { R.fav = !R.fav; $("#favT").textContent = R.fav ? "⭐ Favorit" : "☆ Gem som favorit"; buzz(); };
+  $("#addItem").onclick = () => manualItem(big);
+  $("#saveMeal").onclick = commitReview;
+}
+function manualItem(big){
+  const btn = $("#addItem"); if (!btn) return;
+  const box = document.createElement("div"); box.className = "ritem";
+  box.innerHTML = `<div class="field"><label>Navn</label><input id="mN" placeholder="fx Banan"></div>
+    <div class="two"><div class="field"><label>Gram</label><input id="mG" type="number" inputmode="numeric" value="100"></div>
+    <div class="field"><label>Kalorier i alt</label><input id="mK" type="number" inputmode="numeric" placeholder="kcal"></div></div>
+    <p class="small" style="margin:-4px 2px 10px">Kender du ikke kalorierne? Skriv bare navnet – så spørger jeg AI'en.</p>
+    <button class="btn" id="mAdd">Tilføj</button>`;
+  btn.replaceWith(box); $("#mN").focus();
+  $("#mAdd").onclick = async () => {
+    const name = $("#mN").value.trim(); if (!name) return;
+    const g = r0($("#mG").value) || 100, k = $("#mK").value;
+    if (k !== "") { R.items.push({ name, emoji:"🍽️", drink:false, grams:g, base:{ g, k:r0(k), p:0, c:0, f:0 } }); return drawReview(big); }
+    $("#mAdd").disabled = true; $("#mAdd").textContent = "Spørger AI…";
+    try {
+      const res = await callAI({ text:g + " g " + name });
+      res.items.forEach(x => R.items.push({ name:x.name, emoji:x.emoji || "🍽️", drink:!!x.drink, grams:r0(x.grams) || g, base:{ g:r0(x.grams) || g, k:+x.kcal || 0, p:+x.protein || 0, c:+x.carbs || 0, f:+x.fat || 0 } }));
+    } catch { toast("AI ikke tilgængelig – skriv kalorierne selv"); $("#mAdd").disabled = false; $("#mAdd").textContent = "Tilføj"; return; }
+    drawReview(big);
+  };
+}
+function commitReview(){
+  const keep = R.items.filter(it => it.grams > 0);
+  if (!keep.length) return toast("Tilføj mindst én fødevare");
+  const t = Date.now(), before = totals().kcal, g = goals();
+  const entries = keep.map((it, i) => { const v = scaled(it); return { id:uid(), meal:R.meal, name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, kcal:v.kcal, p:v.p, c:v.c, f:v.f, photo:i === 0 ? R.photo : "", t }; });
+  day().entries.push(...entries);
+  if (R.fav) {
+    S.favorites.unshift({ id:uid(), title:R.title || keep.map(x => x.name).join(", "), photo:R.photo, items:keep.map(it => ({ name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, base:it.base })) });
+    S.favorites = S.favorites.slice(0, 60);
+  }
+  const p = keep.reduce((a, it) => a + scaled(it).p, 0);
+  save(); closeSheet(); go("home"); buzz(30);
+  const after = totals().kcal;
+  if (Math.abs(after - g.kcal) <= g.kcal * 0.05 && before < g.kcal * 0.95) { confetti(); toast("🎯 Du ramte dit dagsmål!"); }
+  else toast("✅ Gemt · " + r0(entries.reduce((a, e) => a + e.kcal, 0)) + " kcal" + (p >= 30 ? " · 💪 proteinrigt!" : ""));
+}
+
+/* ---------- edit existing entry ---------- */
+function editEntry(id){
+  const d = day(), e = d.entries.find(x => x.id === id); if (!e) return;
+  const base = { g:e.grams || 100, k:e.kcal, p:e.p, c:e.c, f:e.f };
+  openSheet(`<h2>${esc(e.emoji)} ${esc(e.name)}</h2>
+    <div class="chips" id="eChips">${MEALS.map(m => `<button class="chip ${m.id === e.meal ? "on" : ""}" data-m="${m.id}">${m.e} ${m.name}</button>`).join("")}</div>
+    <div class="field"><label>Navn</label><input id="eName" value="${esc(e.name)}"></div>
+    <div class="field"><label>Mængde (${e.drink ? "ml" : "g"})</label><input id="eG" type="number" inputmode="numeric" value="${r0(e.grams)}"></div>
+    <div class="sum"><span>Kalorier</span><b id="eK">${r0(e.kcal)} kcal</b></div>
+    <div class="two"><button class="btn ghost" id="eDel" style="color:var(--bad)">🗑️ Slet</button><button class="btn" id="eSave">Gem</button></div>
+    <button class="btn ghost" id="eCopy" style="margin-top:10px">📋 Log igen i dag</button>`);
+  let meal = e.meal;
+  $("#eChips").onclick = (ev) => { const c = ev.target.closest("[data-m]"); if (c) { meal = c.dataset.m; $$(".chip", $("#eChips")).forEach(x => x.classList.toggle("on", x === c)); } };
+  $("#eG").oninput = () => $("#eK").textContent = r0(base.k * (r0($("#eG").value) / base.g)) + " kcal";
+  $("#eSave").onclick = () => {
+    const s = r0($("#eG").value) / base.g;
+    Object.assign(e, { name:$("#eName").value || e.name, meal, grams:r0($("#eG").value), kcal:base.k*s, p:base.p*s, c:base.c*s, f:base.f*s });
+    save(); closeSheet(); renderHome(); toast("Opdateret");
+  };
+  $("#eDel").onclick = () => { d.entries = d.entries.filter(x => x.id !== id); save(); closeSheet(); renderHome(); toast("Slettet"); };
+  $("#eCopy").onclick = () => { day(dkey(new Date())).entries.push({ ...e, id:uid(), meal:guessMeal(), t:Date.now() }); save(); closeSheet(); cur = dkey(new Date()); renderHome(); toast("✅ Logget i dag"); };
+}
+
+/* ---------- barcode (Open Food Facts) ---------- */
+let stream = null, scanTimer = null;
+function stopCam(){ if (scanTimer) cancelAnimationFrame(scanTimer); scanTimer = null; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+async function barcodeLog(){
+  openSheet(`<h2>Scan stregkode</h2>
+    <video class="cam" id="cam" playsinline muted></video>
+    <p class="small" id="camMsg" style="text-align:center">Hold stregkoden foran kameraet</p>
+    <div class="field"><label>…eller skriv nummeret</label><input id="code" inputmode="numeric" placeholder="5701234567890"></div>
+    <button class="btn" id="codeGo">Slå op</button>`);
+  $("#codeGo").onclick = () => lookup($("#code").value.trim());
+  if (!("BarcodeDetector" in window)) { $("#camMsg").textContent = "Din browser kan ikke scanne – skriv nummeret i stedet."; $("#cam").style.display = "none"; return; }
+  try {
+    const det = new BarcodeDetector({ formats:["ean_13","ean_8","upc_a","upc_e"] });
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" } });
+    const v = $("#cam"); v.srcObject = stream; await v.play();
+    const tick = async () => {
+      if (!stream) return;
+      try { const c = await det.detect(v); if (c[0]) { buzz(40); const code = c[0].rawValue; stopCam(); return lookup(code); } } catch {}
+      scanTimer = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch { $("#camMsg").textContent = "Ingen kameraadgang – skriv nummeret i stedet."; }
+}
+async function lookup(code){
+  if (!/^\d{6,14}$/.test(code)) return toast("Ugyldig stregkode");
+  const stop = loading();
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_da,brands,nutriments,serving_quantity,image_front_small_url`);
+    const j = await r.json(); stop();
+    const p = j.product, n = p?.nutriments;
+    if (!p || !n || n["energy-kcal_100g"] == null) {
+      openSheet(`<div class="empty"><span class="e">🔍</span>Varen (${esc(code)}) findes ikke i Open Food Facts endnu.</div><button class="btn" id="tl">Skriv den i stedet</button>`);
+      $("#tl").onclick = textLog; return;
+    }
+    const g = r0(p.serving_quantity) || 100;
+    const name = (p.product_name_da || p.product_name || "Vare") + (p.brands ? " · " + p.brands.split(",")[0] : "");
+    const drink = /drik|juice|mælk|sodavand|cola|øl|vand|kaffe|te\b/i.test(name);
+    review({ meal:name, items:[{ name, emoji:drink ? "🥤" : "🛒", drink, grams:100, kcal:+n["energy-kcal_100g"] || 0, protein:+n.proteins_100g || 0, carbs:+n.carbohydrates_100g || 0, fat:+n.fat_100g || 0 }] }, {});
+    R.items[0].grams = g; drawReview(p.image_front_small_url || "");
+  } catch { stop(); toast("Kunne ikke slå varen op – tjek nettet"); closeSheet(); }
+}
+
+/* ---------- favourites & recent ---------- */
+function renderFavs(){
+  $("#favList").innerHTML = S.favorites.length ? S.favorites.map(f => {
+    const k = f.items.reduce((a, it) => a + it.base.k * it.grams / it.base.g, 0);
+    return `<div class="item" data-fav="${f.id}"><div class="th">${f.photo ? `<img src="${f.photo}" alt="">` : esc(f.items[0]?.emoji || "⭐")}</div>
+      <div class="nm"><b>${esc(f.title)}</b><small>${f.items.length} ${f.items.length === 1 ? "del" : "dele"} · tryk for at logge</small></div>
+      <div class="kc">${r0(k)}</div></div>`;
+  }).join("") : `<div class="empty"><span class="e">⭐</span>Ingen favoritter endnu</div>`;
+  const seen = new Set(), rec = [];
+  Object.keys(S.days).sort().reverse().forEach(k => S.days[k].entries.slice().reverse().forEach(e => { const key = e.name.toLowerCase(); if (!seen.has(key) && rec.length < 15) { seen.add(key); rec.push(e); } }));
+  $("#recentList").innerHTML = rec.length ? rec.map(e => itemRow(e).replace('data-edit="', 'data-rec="')).join("") : `<div class="empty"><span class="e">🕒</span>Intet logget endnu</div>`;
+  $("#favList").onclick = (ev) => {
+    const el = ev.target.closest("[data-fav]"); if (!el) return;
+    const f = S.favorites.find(x => x.id === el.dataset.fav); if (!f) return;
+    pendingMeal = guessMeal();
+    R = { meal:pendingMeal, title:f.title, photo:f.photo, fav:false, demo:false, items:f.items.map(it => ({ ...it, base:{ ...it.base } })) };
+    drawReview();
+    const del = document.createElement("button"); del.className = "btn ghost"; del.style.cssText = "margin-top:10px;color:var(--bad)"; del.textContent = "Fjern fra favoritter";
+    del.onclick = () => { S.favorites = S.favorites.filter(x => x !== f); save(); closeSheet(); renderFavs(); };
+    $("#sheetBody").appendChild(del);
+  };
+  $("#recentList").onclick = (ev) => {
+    const el = ev.target.closest("[data-rec]"); if (!el) return;
+    let e; Object.values(S.days).some(d => (e = d.entries.find(x => x.id === el.dataset.rec)));
+    if (!e) return;
+    pendingMeal = guessMeal();
+    R = { meal:pendingMeal, title:e.name, photo:e.photo, fav:false, demo:false, items:[{ name:e.name, emoji:e.emoji, drink:e.drink, grams:r0(e.grams) || 100, base:{ g:r0(e.grams) || 100, k:e.kcal, p:e.p, c:e.c, f:e.f } }] };
+    drawReview();
+  };
+}
+
+/* ---------- stats ---------- */
+let range = 7;
+$("#rangeSeg").onclick = (ev) => { const b = ev.target.closest("[data-r]"); if (!b) return; range = +b.dataset.r; $$("#rangeSeg button").forEach(x => x.classList.toggle("on", x === b)); renderStats(); };
+function renderStats(){
+  const g = goals(), keys = [];
+  for (let i = range - 1; i >= 0; i--) keys.push(dkey(Date.now() - i * 864e5));
+  const vals = keys.map(k => S.days[k] ? totals(k) : { kcal:0, p:0, c:0, f:0 });
+  const logged = vals.map((v, i) => ({ v, k:keys[i] })).filter(x => S.days[x.k]?.entries.length);
+  const W = 340, H = 170, pad = 24, max = Math.max(g.kcal * 1.3, ...vals.map(v => v.kcal));
+  const bw = (W - pad) / keys.length;
+  const y = (v) => H - 20 - (v / max) * (H - 30);
+  const bars = vals.map((v, i) => {
+    const h = Math.max(0, H - 20 - y(v.kcal)), over = v.kcal > g.kcal * 1.05, hit = v.kcal >= g.kcal * 0.9 && !over;
+    const col = !v.kcal ? "rgba(255,255,255,.08)" : over ? "#ff5c7a" : hit ? "#7ef29d" : "url(#bg)";
+    const lbl = range <= 7 ? new Date(keys[i] + "T12:00").toLocaleDateString("da-DK", { weekday:"short" }).slice(0, 2) : (i % Math.ceil(range / 6) === 0 ? keys[i].slice(8) + "/" + keys[i].slice(5, 7) : "");
+    return `<rect x="${pad + i*bw + bw*0.15}" y="${y(v.kcal)}" width="${bw*0.7}" height="${h}" rx="${Math.min(6, bw*0.3)}" fill="${col}"><title>${keys[i]}: ${r0(v.kcal)} kcal</title></rect>
+      ${lbl ? `<text x="${pad + i*bw + bw/2}" y="${H - 5}" fill="#9aa0c3" font-size="10" text-anchor="middle">${lbl}</text>` : ""}`;
+  }).join("");
+  $("#kChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="bg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#b38cff"/></linearGradient></defs>
+    <line x1="${pad}" x2="${W}" y1="${y(g.kcal)}" y2="${y(g.kcal)}" stroke="rgba(255,255,255,.4)" stroke-dasharray="4 4"/>
+    <text x="0" y="${y(g.kcal) + 3}" fill="#9aa0c3" font-size="9">mål</text>${bars}</svg>`;
+  const n = logged.length || 1;
+  $("#sAvg").textContent = logged.length ? r0(logged.reduce((a, x) => a + x.v.kcal, 0) / n).toLocaleString("da-DK") : "–";
+  $("#sHit").textContent = logged.length ? logged.filter(x => x.v.kcal >= g.kcal*0.9 && x.v.kcal <= g.kcal*1.05).length + " / " + logged.length : "–";
+  $("#sP").textContent = logged.length ? r0(logged.reduce((a, x) => a + x.v.p, 0) / n) + " g" : "–";
+  const wd = keys.filter(k => S.days[k]?.water);
+  $("#sW").textContent = wd.length ? (wd.reduce((a, k) => a + S.days[k].water, 0) / wd.length / 1000).toFixed(1) + " L" : "–";
+
+  /* macro donut */
+  const sm = logged.reduce((a, x) => (a.p += x.v.p*4, a.c += x.v.c*4, a.f += x.v.f*9, a), { p:0, c:0, f:0 });
+  const tot = sm.p + sm.c + sm.f;
+  if (!tot) $("#macroChart").innerHTML = `<div class="empty">Ingen data endnu</div>`;
+  else {
+    let off = 0; const C = 2 * Math.PI * 50;
+    const segs = [["p","#5ee0c1","Protein"],["c","#ffd166","Kulhydrat"],["f","#b38cff","Fedt"]].map(([k, col]) => { const len = sm[k] / tot * C; const s = `<circle cx="70" cy="70" r="50" fill="none" stroke="${col}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off += len; return s; }).join("");
+    $("#macroChart").innerHTML = `<div style="display:flex;align-items:center;gap:20px"><svg viewBox="0 0 140 140" style="width:140px">${segs}</svg>
+      <div>${[["p","#5ee0c1","Protein"],["c","#ffd166","Kulhydrat"],["f","#b38cff","Fedt"]].map(([k, col, nm]) => `<div style="margin:8px 0"><span class="dot" style="background:${col}"></span>${nm} <b>${r0(sm[k] / tot * 100)}%</b></div>`).join("")}</div></div>`;
+  }
+
+  /* weight */
+  const ws = S.weights.slice().sort((a, b) => a.d.localeCompare(b.d)).slice(-30);
+  if (ws.length < 2) $("#wChart").innerHTML = `<div class="empty">${ws.length ? "Vej dig igen for at se en kurve · senest " + ws[0].kg + " kg" : "Ingen vejninger endnu"}</div>`;
+  else {
+    const mn = Math.min(...ws.map(w => w.kg)) - 1, mx = Math.max(...ws.map(w => w.kg)) + 1;
+    const px = (i) => 20 + i * (W - 30) / (ws.length - 1), py = (kg) => 10 + (mx - kg) / (mx - mn) * (H - 40);
+    const path = ws.map((w, i) => (i ? "L" : "M") + px(i) + " " + py(w.kg)).join(" ");
+    const diff = (ws.at(-1).kg - ws[0].kg).toFixed(1);
+    $("#wChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(94,224,193,.35)"/><stop offset="1" stop-color="rgba(94,224,193,0)"/></linearGradient></defs>
+      <path d="${path} L${px(ws.length-1)} ${H-20} L${px(0)} ${H-20} Z" fill="url(#wg)"/><path d="${path}" fill="none" stroke="#5ee0c1" stroke-width="2.5" stroke-linejoin="round"/>
+      ${ws.map((w, i) => `<circle cx="${px(i)}" cy="${py(w.kg)}" r="3" fill="#5ee0c1"><title>${w.d}: ${w.kg} kg</title></circle>`).join("")}
+      <text x="${W}" y="${H-4}" fill="#9aa0c3" font-size="11" text-anchor="end">${ws.at(-1).kg} kg (${diff > 0 ? "+" : ""}${diff})</text></svg>`;
+  }
+
+  /* top foods */
+  const cnt = {};
+  keys.forEach(k => S.days[k]?.entries.forEach(e => { const n2 = e.name.toLowerCase(); (cnt[n2] ||= { n:e.name, e:e.emoji, c:0, k:0 }); cnt[n2].c++; cnt[n2].k += e.kcal; }));
+  const top = Object.values(cnt).sort((a, b) => b.k - a.k).slice(0, 5);
+  $("#topFoods").innerHTML = top.length ? top.map(t => `<div class="list-day"><span>${esc(t.e)} ${esc(t.n)} <span class="small">× ${t.c}</span></span><b style="color:var(--kcal)">${r0(t.k)} kcal</b></div>`).join("") : `<div class="empty">Ingen data endnu</div>`;
+}
+$("#addWeight").onclick = () => {
+  openSheet(`<h2>⚖️ Vej dig</h2><div class="field"><label>Vægt i kg</label><input id="wIn" type="number" inputmode="decimal" step="0.1" value="${S.profile.w}"></div><button class="btn" id="wSave">Gem</button>`);
+  $("#wSave").onclick = () => {
+    const kg = Math.round(parseFloat(String($("#wIn").value).replace(",", ".")) * 10) / 10;
+    if (!(kg > 20 && kg < 400)) return toast("Ugyldig vægt");
+    const d = dkey(new Date());
+    S.weights = S.weights.filter(w => w.d !== d); S.weights.push({ d, kg }); S.profile.w = kg;
+    save(); closeSheet(); renderStats(); toast("Vægt gemt");
+  };
+};
+
+/* ---------- profile ---------- */
+function renderProfile(){
+  const p = S.profile;
+  $("#pName").value = p.name; $("#pSex").value = p.sex; $("#pAge").value = p.age; $("#pH").value = p.h; $("#pW").value = p.w;
+  $("#pAct").value = String(p.act); $("#pK").value = p.kcal || ""; $("#pWater").value = p.water; $("#pApi").value = p.api || "";
+  $$("#goalSeg button").forEach(b => b.classList.toggle("on", b.dataset.g === p.goal));
+  updRec();
+}
+function formProfile(){
+  return { ...S.profile, name:$("#pName").value.trim(), sex:$("#pSex").value, age:+$("#pAge").value || 35, h:+$("#pH").value || 175,
+    w:parseFloat(String($("#pW").value).replace(",", ".")) || 75, act:+$("#pAct").value, goal:$("#goalSeg .on")?.dataset.g || "keep",
+    kcal:+$("#pK").value || null, water:+$("#pWater").value || 2000, api:$("#pApi").value.trim() };
+}
+const updRec = () => $("#recK").textContent = recommended(formProfile()).toLocaleString("da-DK") + " kcal";
+["pSex","pAge","pH","pW","pAct"].forEach(id => $("#" + id).addEventListener("input", updRec));
+$("#goalSeg").onclick = (ev) => { const b = ev.target.closest("[data-g]"); if (!b) return; $$("#goalSeg button").forEach(x => x.classList.toggle("on", x === b)); updRec(); };
+$("#saveProfile").onclick = () => { S.profile = formProfile(); save(); toast("✅ Profil gemt"); renderHome(); };
+$("#exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type:"application/json" }));
+  a.download = "madbasen-" + dkey(new Date()) + ".json"; a.click();
+};
+$("#importBtn").onclick = () => $("#importFile").click();
+$("#importFile").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  ev.target.value = "";
+  let j; try { j = JSON.parse(await f.text()); if (!j.days) throw 0; } catch { return toast("Ugyldig fil"); }
+  openSheet(`<h2>Importér data?</h2><p class="small">Alle nuværende registreringer bliver erstattet med filens indhold (${Object.keys(j.days).length} dage).</p>
+    <div class="two"><button class="btn ghost" id="iNo">Annullér</button><button class="btn" id="iYes">Erstat</button></div>`);
+  $("#iNo").onclick = closeSheet;
+  $("#iYes").onclick = () => { S = Object.assign(load(), j); save(); closeSheet(); renderAll(); toast("Importeret"); };
+};
+$("#testApi").onclick = async () => {
+  const u = ($("#pApi").value.trim() || DEFAULT_API).replace(/\/+$/, "");
+  $("#apiStatus").textContent = "Tester…";
+  try { const r = await fetch(u); const j = await r.json(); $("#apiStatus").textContent = j.ok ? "✅ Forbundet til " + j.app : "⚠️ Svarer, men ikke MadBasen"; }
+  catch { $("#apiStatus").textContent = "❌ Ingen forbindelse – appen bruger demo-svar indtil workeren kører"; }
+};
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const c = $("#confetti"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#ff7a59","#b38cff","#5ee0c1","#ffd166","#4cc9f0"];
+  const ps = Array.from({ length:120 }, () => ({ x:c.width/2, y:c.height*0.35, vx:(Math.random()-.5)*14, vy:Math.random()*-14-4, s:Math.random()*6+4, r:Math.random()*6, c:cols[Math.random()*5|0] }));
+  let f = 0;
+  (function loop(){
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .45; p.r += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6); x.restore(); });
+    if (++f < 110) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ---------- nav ---------- */
+function go(v){
+  $$("nav [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if (v === "home") renderHome(); if (v === "stats") renderStats(); if (v === "favs") renderFavs(); if (v === "profile") renderProfile();
+  scrollTo({ top:0, behavior:"smooth" });
+}
+$$("nav [data-v]").forEach(b => b.onclick = () => { buzz(8); go(b.dataset.v); });
+function renderAll(){ renderHome(); renderProfile(); }
+
+/* first run → profile */
+renderAll();
+if (!localStorage.getItem(KEY)) { save(); setTimeout(() => { go("profile"); toast("👋 Velkommen! Udfyld din profil, så beregner jeg dit dagsmål"); }, 400); }
+})();
+</script>
+</body>
+</html>
