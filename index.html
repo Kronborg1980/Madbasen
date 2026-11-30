@@ -139,6 +139,7 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 .hdr2 h2{margin:0;font-size:20px}
 .list-day{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
 .list-day:first-child{border-top:0}
+.sync{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-left:6px;vertical-align:middle}.sync.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.sync.busy{background:var(--c)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -146,7 +147,7 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 <div class="app">
   <header>
     <div class="brand">Mad<span>Basen</span></div>
-    <div class="streak glass" id="streak">🔥 0</div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="streak glass" id="streak">🔥 0</div><button class="streak glass" id="cloudBtn" aria-label="Sky-synk" style="padding:8px 10px">☁️<span class="sync" id="syncDot"></span></button></div>
   </header>
 
   <!-- HOME -->
@@ -214,6 +215,13 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
   <!-- PROFILE -->
   <section class="view" id="v-profile">
     <div class="hdr2"><h2>Profil & mål</h2></div>
+    <div class="card glass" id="acct">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="th" id="acAv" style="width:52px;height:52px;border-radius:50%;background:var(--glass2);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex:none">☁️</div>
+        <div style="flex:1;min-width:0"><b id="acName" style="display:block">Gem i skyen</b><span class="small" id="acStat">Log ind for at synkronisere mellem dine enheder</span></div>
+      </div>
+      <button class="btn" id="acBtn" style="margin-top:14px">Log ind med Google</button>
+    </div>
     <div class="card glass">
       <div class="field"><label>Navn</label><input id="pName" placeholder="Dit navn"></div>
       <div class="two">
@@ -268,6 +276,8 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 "use strict";
 /* ---------- config ---------- */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
+/* Firebase web config (Project settings → Your apps → Web app). null = cloud sync off */
+const FIREBASE = null;
 const KEY = "madbasen.v1";
 const MEALS = [
   { id:"breakfast", name:"Morgenmad", e:"🥐" },
@@ -293,7 +303,7 @@ function load(){
   }, s || {});
 }
 let S = load();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("⚠️ Kunne ikke gemme – lageret er fuldt"); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast("⚠️ Kunne ikke gemme – lageret er fuldt"); } Sync.queue(); }
 let cur = dkey(new Date());
 const day = (k=cur) => (S.days[k] ||= { entries:[], water:0 });
 const api = () => (S.profile.api || DEFAULT_API).replace(/\/+$/, "");
@@ -790,6 +800,113 @@ function confetti(){
   })();
 }
 
+/* ---------- cloud sync (Firebase Auth + Firestore) ----------
+   Local first: the app always reads/writes localStorage. When signed in, each day is one
+   Firestore doc users/{uid}/days/{yyyy-mm-dd} and profile/favourites/weights live in users/{uid}.
+   Every doc carries u (last change, ms); the newer side wins. */
+const Sync = (() => {
+  let fb = null, db = null, user = null, unsubs = [], timer = null, ready = false;
+  const sent = {};                      /* key -> JSON last written/received */
+  const strip = (o) => { const { u, ...r } = o || {}; return JSON.stringify(r); };
+  const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights });
+  const dot = (cls) => { const d = $("#syncDot"); if (d) d.className = "sync " + (cls || ""); };
+
+  function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  async function init(){
+    if (!FIREBASE) { $("#cloudBtn").style.display = "none"; $("#acct").style.display = "none"; return; }
+    const v = "10.12.5";
+    try {
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+      await Promise.all([loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`), loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`)]);
+    } catch { dot(); return; }
+    fb = firebase; fb.initializeApp(FIREBASE); db = fb.firestore();
+    fb.auth().getRedirectResult().catch(() => {});
+    fb.auth().onAuthStateChanged(onUser);
+  }
+  function onUser(u){
+    unsubs.forEach(f => f()); unsubs = []; ready = false; user = u;
+    renderAcct();
+    if (!u) return dot();
+    dot("busy");
+    const ref = db.collection("users").doc(u.uid);
+    let firstDays = true, firstUser = true;
+    unsubs.push(ref.onSnapshot(snap => {
+      const r = snap.data();
+      if (r && (r.u || 0) > (S.meta?.u || 0)) {
+        S.profile = Object.assign({}, S.profile, r.profile || {}); S.favorites = r.favorites || []; S.weights = r.weights || [];
+        S.meta = { u:r.u }; sent.user = JSON.stringify(userDoc()); persist(); refresh();
+      }
+      if (firstUser) { firstUser = false; if (!r) sent.user = null; maybeReady(); }
+    }, err));
+    unsubs.push(ref.collection("days").onSnapshot(snap => {
+      let changed = false;
+      snap.docChanges().forEach(ch => {
+        const k = ch.doc.id, r = ch.doc.data();
+        if (ch.type === "removed") return;
+        const l = S.days[k];
+        if (l && !l.u && l.entries.length) {      /* logged on this phone before signing in: merge both */
+          const ids = new Set(l.entries.map(e => e.id));
+          l.entries = [...(r.entries || []).filter(e => !ids.has(e.id)), ...l.entries].sort((x, y) => (x.t || 0) - (y.t || 0));
+          l.water = Math.max(l.water || 0, r.water || 0); l.u = 0; sent[k] = null; changed = true;
+        } else if (!l || (r.u || 0) > (l.u || 0)) { S.days[k] = { entries:r.entries || [], water:r.water || 0, u:r.u || 0 }; sent[k] = strip(S.days[k]); changed = true; }
+        else if ((r.u || 0) === (l.u || 0)) sent[k] = strip(l);
+      });
+      if (changed) { persist(); refresh(); }
+      if (firstDays) { firstDays = false; maybeReady(); }
+    }, err));
+    let n = 0; function maybeReady(){ if (++n === 2) { ready = true; push(); } }
+  }
+  const err = (e) => { dot(); console.warn(e); if (/permission/i.test(e.message)) toast("⚠️ Sky-synk: adgang nægtet – tjek Firestore-reglerne"); };
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderFavs(); renderStreak(); }
+
+  function queue(){ if (!user || !ready) return; clearTimeout(timer); dot("busy"); timer = setTimeout(push, 800); }
+  async function push(){
+    if (!user || !ready) return;
+    const ref = db.collection("users").doc(user.uid), batch = db.batch(), now = Date.now();
+    let n = 0;
+    for (const [k, d] of Object.entries(S.days)) {
+      const j = strip(d);
+      if (sent[k] === j) continue;
+      if (!d.entries.length && !d.water && !sent[k]) continue;    /* skip empty days never synced */
+      d.u = now; batch.set(ref.collection("days").doc(k), { entries:d.entries, water:d.water || 0, u:now }); sent[k] = j; n++;
+      if (n >= 400) break;
+    }
+    const uj = JSON.stringify(userDoc());
+    if (sent.user !== uj) { S.meta = { u:now }; batch.set(ref, { ...JSON.parse(uj), u:now }); sent.user = uj; n++; }
+    if (!n) return dot("on");
+    persist();
+    try { await batch.commit(); dot("on"); $("#acStat") && user && ($("#acStat").textContent = "Synkroniseret ✓ " + new Date().toLocaleTimeString("da-DK", { hour:"2-digit", minute:"2-digit" })); }
+    catch (e) { Object.keys(sent).forEach(k => delete sent[k]); err(e); }
+    if (n >= 400) queue();
+  }
+  async function signIn(){
+    if (!fb) return toast("Sky-synk indlæses… prøv igen om lidt");
+    const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:"select_account" });
+    try { await fb.auth().signInWithPopup(p); toast("✅ Logget ind – dine data synkroniseres"); }
+    catch (e) {
+      if (/popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || "")) return fb.auth().signInWithRedirect(p);
+      if (!/popup-closed/.test(e.code || "")) toast("Login fejlede: " + (e.code || e.message));
+    }
+  }
+  function renderAcct(){
+    if (!FIREBASE) return;
+    const b = $("#acBtn");
+    if (user) {
+      $("#acName").textContent = user.displayName || user.email;
+      $("#acStat").textContent = "Synkroniserer…";
+      $("#acAv").innerHTML = user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" style="width:100%;height:100%;object-fit:cover" referrerpolicy="no-referrer">` : "👤";
+      b.textContent = "Log ud"; b.className = "btn ghost";
+      b.onclick = () => { fb.auth().signOut(); toast("Logget ud – data bliver på denne telefon"); };
+    } else {
+      $("#acName").textContent = "Gem i skyen"; $("#acStat").textContent = "Log ind for at synkronisere mellem dine enheder";
+      $("#acAv").textContent = "☁️"; b.textContent = "Log ind med Google"; b.className = "btn"; b.onclick = signIn;
+    }
+  }
+  return { init, queue, signIn, get user(){ return user; } };
+})();
+$("#cloudBtn").onclick = () => go("profile");
+
 /* ---------- nav ---------- */
 function go(v){
   $$("nav [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -802,6 +919,7 @@ function renderAll(){ renderHome(); renderProfile(); }
 
 /* first run → profile */
 renderAll();
+Sync.init();
 /* PWA: offline + install, and the home-screen "Foto" shortcut */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 if (new URLSearchParams(location.search).get("log") === "photo") { history.replaceState(null, "", location.pathname); setTimeout(() => openLogMenu(), 300); }
