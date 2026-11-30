@@ -804,7 +804,7 @@ function renderAll(){ renderHome(); renderProfile(); }
 renderAll();
 /* PWA: offline + install, and the home-screen "Foto" shortcut */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-if (new URLSearchParams(location.search).get("log") === "photo") { history.replaceState(null, "", location.pathname); setTimeout(() => $("#camInput").click(), 300); }
+if (new URLSearchParams(location.search).get("log") === "photo") { history.replaceState(null, "", location.pathname); setTimeout(() => openLogMenu(), 300); }
 if (!localStorage.getItem(KEY)) { save(); setTimeout(() => { go("profile"); toast("👋 Velkommen! Udfyld din profil, så beregner jeg dit dagsmål"); }, 400); }
 })();
 </script>
