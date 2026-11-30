@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MadBasen</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="MadBasen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -798,6 +802,9 @@ function renderAll(){ renderHome(); renderProfile(); }
 
 /* first run → profile */
 renderAll();
+/* PWA: offline + install, and the home-screen "Foto" shortcut */
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if (new URLSearchParams(location.search).get("log") === "photo") { history.replaceState(null, "", location.pathname); setTimeout(() => $("#camInput").click(), 300); }
 if (!localStorage.getItem(KEY)) { save(); setTimeout(() => { go("profile"); toast("👋 Velkommen! Udfyld din profil, så beregner jeg dit dagsmål"); }, 400); }
 })();
 </script>
