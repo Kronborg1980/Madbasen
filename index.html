@@ -166,6 +166,25 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 .whist .list-day button{color:var(--mut);padding:0 6px;font-size:16px}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:12px}.step button{width:56px;height:56px;border-radius:16px;background:var(--glass2);border:1px solid var(--line);font-size:22px;font-weight:600}
 .step input{text-align:center;font-size:30px;font-weight:800;padding:10px}
+.kin{display:flex;gap:8px;margin-bottom:10px}.kin input{flex:1}.kin button{padding:0 16px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);font-size:20px}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:8px}
+.ing span{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;border-radius:999px;background:rgba(94,224,193,.14);border:1px solid rgba(94,224,193,.35);font-size:14px}
+.ing span button{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);font-size:11px;line-height:20px;padding:0}
+.prefs{flex-wrap:wrap;overflow:visible}
+.rcard{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.rcard .re{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,rgba(255,122,89,.25),rgba(179,140,255,.25));display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.rcard b{display:block;font-size:16px;margin-bottom:3px}.rcard .meta{font-size:12px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.rcard p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.35}
+.rhead{display:flex;gap:14px;align-items:center;margin-bottom:12px}.rhead .re{font-size:44px}
+.rmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rmeta div{padding:10px 4px;border-radius:14px;background:var(--glass);text-align:center}.rmeta b{display:block;font-size:16px}.rmeta span{font-size:11px;color:var(--mut)}
+.rlist{list-style:none;padding:0;margin:0 0 16px}.rlist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:15px}
+.rlist li:first-child{border-top:0}.rlist .miss{color:var(--c)}.rlist small{color:var(--mut);white-space:nowrap}
+.rsteps{padding-left:0;margin:0 0 16px;list-style:none;counter-reset:st}
+.rsteps li{counter-increment:st;position:relative;padding:4px 0 12px 40px;line-height:1.5;font-size:15px}
+.rsteps li::before{content:counter(st);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--kcal),var(--f));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+a.btn{text-align:center;text-decoration:none;color:var(--txt)}
+.vid{background:linear-gradient(135deg,#ff3d3d,#c4302b);box-shadow:0 8px 24px rgba(255,61,61,.3)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -238,13 +257,33 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
     <div class="card glass"><h3>Dine top-fødevarer</h3><div id="topFoods"></div></div>
   </section>
 
-  <!-- FAVORITES -->
+  <!-- KITCHEN: recipes, recipe book, favourites -->
   <section class="view" id="v-favs">
-    <div class="hdr2"><h2>Favoritter</h2></div>
-    <p class="small" style="margin:0 2px 12px">Tryk ⭐ når du gemmer et måltid – så kan du logge det igen med ét tryk.</p>
-    <div class="card glass favs" id="favList"></div>
-    <div class="hdr2"><h2>Seneste</h2></div>
-    <div class="card glass favs" id="recentList"></div>
+    <div class="hdr2"><h2>Køkkenet</h2></div>
+    <div class="seg" id="kSeg"><button data-k="find" class="on">🍳 Find opskrift</button><button data-k="book">📖 Min bog</button><button data-k="favs">⭐ Favoritter</button></div>
+    <div id="k-find">
+      <div class="card glass">
+        <h3>Hvad har du i køleskabet?</h3>
+        <div class="two" style="margin-bottom:12px"><button class="btn" id="kCam">📸 Foto af køleskab</button><button class="btn ghost" id="kGal">🖼️ Fra galleri</button></div>
+        <div class="kin"><input id="kIn" placeholder="…eller skriv en råvare, fx kylling" enterkeyhint="done"><button id="kAdd" aria-label="Tilføj råvare">＋</button></div>
+        <div class="ing" id="kIng"></div>
+        <label class="small" style="margin-left:4px">Ønsker</label>
+        <div class="chips prefs" id="kPrefs" style="margin-top:6px"></div>
+        <div class="two" style="align-items:end">
+          <div class="field" style="margin:0"><label>Personer</label><div class="step" style="margin:0"><button data-sv="-1" style="width:44px;height:44px">−</button><input id="kServ" readonly value="2" style="font-size:20px;padding:8px"><button data-sv="1" style="width:44px;height:44px">+</button></div></div>
+          <button class="chip" id="kKcal" style="height:44px;border-radius:14px"></button>
+        </div>
+        <button class="btn" id="kGo" style="margin-top:14px">✨ Find lækre opskrifter</button>
+      </div>
+      <div id="kRes"></div>
+    </div>
+    <div id="k-book" style="display:none"><div id="bookList"></div></div>
+    <div id="k-favs" style="display:none">
+      <p class="small" style="margin:0 2px 12px">Tryk ⭐ når du gemmer et måltid – så kan du logge det igen med ét tryk.</p>
+      <div class="card glass favs" id="favList"></div>
+      <div class="hdr2"><h2>Seneste</h2></div>
+      <div class="card glass favs" id="recentList"></div>
+    </div>
   </section>
 
   <!-- PROFILE -->
@@ -301,7 +340,7 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
   <button data-v="home" class="on"><span class="i">🏠</span>I dag</button>
   <button data-v="stats"><span class="i">📊</span>Statistik</button>
   <button class="fab" id="fab" aria-label="Log mad">📸</button>
-  <button data-v="favs"><span class="i">⭐</span>Favoritter</button>
+  <button data-v="favs"><span class="i">🍳</span>Køkken</button>
   <button data-v="profile"><span class="i">👤</span>Profil</button>
 </nav>
 
@@ -310,6 +349,8 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 <div class="toast" id="toast"></div>
 <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
 <input type="file" id="galInput" accept="image/*" hidden>
+<input type="file" id="fridgeCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fridgeGal" accept="image/*" hidden>
 <canvas class="confetti" id="confetti"></canvas>
 
 <script>
@@ -347,7 +388,7 @@ function load(){
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   return Object.assign({
     profile:{ name:"", sex:"m", age:35, h:178, w:80, act:1.375, goal:"keep", kcal:null, water:2000, api:"" },
-    days:{}, favorites:[], weights:[]
+    days:{}, favorites:[], weights:[], recipes:[], kitchen:{ have:[], prefs:["protein"], servings:2, useKcal:true }
   }, s || {});
 }
 let S = load();
@@ -517,7 +558,7 @@ function openLogMenu(meal){
   $("#oGal").onclick = () => $("#galInput").click();
   $("#oTxt").onclick = textLog;
   $("#oBar").onclick = barcodeLog;
-  $("#oFav").onclick = () => { closeSheet(); go("favs"); };
+  $("#oFav").onclick = () => { closeSheet(); kTab = "favs"; go("favs"); };
 }
 $("#fab").onclick = () => { buzz(); openLogMenu(cur === dkey(new Date()) ? guessMeal() : "dinner"); };
 
@@ -562,10 +603,19 @@ function shrink(file, max, q){
   });
 }
 const TIPS = ["Kigger på tallerkenen…", "Genkender ingredienserne…", "Anslår portionsstørrelser…", "Regner kalorier og makroer ud…", "Næsten færdig…"];
-function loading(img){
-  openSheet(`${img ? `<img class="preview" src="${img}" alt="">` : ""}<div class="loader"><div class="scan"></div><p id="tip">${TIPS[0]}</p></div>`);
-  let i = 0; const iv = setInterval(() => { const t = $("#tip"); if (!t) return clearInterval(iv); t.textContent = TIPS[++i % TIPS.length]; }, 1400);
+function loading(img, tips=TIPS){
+  openSheet(`${img ? `<img class="preview" src="${img}" alt="">` : ""}<div class="loader"><div class="scan"></div><p id="tip">${tips[0]}</p></div>`);
+  let i = 0; const iv = setInterval(() => { const t = $("#tip"); if (!t) return clearInterval(iv); t.textContent = tips[++i % tips.length]; }, 1600);
   return () => clearInterval(iv);
+}
+async function callWorker(payload, ms=60000){
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(api(), { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload), signal:ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  } finally { clearTimeout(to); }
 }
 async function callAI(payload){
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
@@ -578,11 +628,12 @@ async function callAI(payload){
 }
 /* demo answers only in the Claude preview – never fake numbers in the real app */
 const PREVIEW = !/github\.io$|^localhost$|^127\./.test(location.hostname);
-function aiFailed(retry, extra=""){
+function aiFailed(retry, extra="", alt=null){
   const off = !navigator.onLine;
-  openSheet(`${extra}<div class="empty"><span class="e">${off ? "📴" : "⚠️"}</span><b style="color:var(--txt)">${off ? "Du er offline" : "AI'en svarer ikke lige nu"}</b><br>${off ? "Analyse kræver net. Prøv igen, når du har forbindelse – eller skriv kalorierne selv." : "Prøv igen om et øjeblik – eller skriv kalorierne selv."}</div>
-    <div class="two"><button class="btn ghost" id="fQuick">⚡ Skriv selv</button><button class="btn" id="fRetry">Prøv igen</button></div>`);
-  $("#fRetry").onclick = retry; $("#fQuick").onclick = quickAdd;
+  alt ||= { label:"⚡ Skriv selv", fn:quickAdd, text:"skriv kalorierne selv" };
+  openSheet(`${extra}<div class="empty"><span class="e">${off ? "📴" : "⚠️"}</span><b style="color:var(--txt)">${off ? "Du er offline" : "AI'en svarer ikke lige nu"}</b><br>${off ? "Det kræver net. Prøv igen, når du har forbindelse – eller " + alt.text + "." : "Prøv igen om et øjeblik – eller " + alt.text + "."}</div>
+    <div class="two"><button class="btn ghost" id="fQuick">${alt.label}</button><button class="btn" id="fRetry">Prøv igen</button></div>`);
+  $("#fRetry").onclick = retry; $("#fQuick").onclick = alt.fn;
 }
 async function photoFlow(big, thumb, hint=""){
   const stop = loading(big);
@@ -702,7 +753,7 @@ function commitReview(){
   const keep = R.items.filter(it => it.grams > 0);
   if (!keep.length) return toast("Tilføj mindst én fødevare");
   const t = Date.now(), before = totals().kcal, g = goals();
-  const entries = keep.map((it, i) => { const v = scaled(it); return { id:uid(), meal:R.meal, name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, kcal:v.kcal, p:v.p, c:v.c, f:v.f, photo:i === 0 ? R.photo : "", t }; });
+  const entries = keep.map((it, i) => { const v = scaled(it); return { id:uid(), meal:R.meal, name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, kcal:v.kcal, p:v.p, c:v.c, f:v.f, photo:i === 0 ? R.photo : "", t, ...(R.recipe ? { recipe:true } : {}) }; });
   day().entries.push(...entries);
   if (R.fav) {
     S.favorites.unshift({ id:uid(), title:R.title || keep.map(x => x.name).join(", "), photo:R.photo, items:keep.map(it => ({ name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, base:it.base })) });
@@ -879,12 +930,14 @@ function stats(){
     if (d.entries.length && Math.abs(t.kcal - g.kcal) <= g.kcal * 0.1) hit++;
     if (d.entries.length) { run = prev && shiftDay(prev, 1) === k ? run + 1 : 1; prev = k; best = Math.max(best, run); }
   });
-  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length };
+  const cooked = ks.reduce((a, k) => a + S.days[k].entries.filter(e => e.recipe).length, 0);
+  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length, book:(S.recipes || []).length, cooked };
 }
 const BADGES = [
   ["📸","Første foto", s => s.photo >= 1], ["🔥","3 dage i træk", s => s.best >= 3], ["🔥","7 dage i træk", s => s.best >= 7], ["👑","30 dage i træk", s => s.best >= 30],
   ["💧","Vandmål 5 dage", s => s.water >= 5], ["💪","Proteinmål ramt", s => s.protein >= 1], ["🎯","Ramt mål 10 dage", s => s.hit >= 10], ["⭐","Første favorit", s => s.favs >= 1],
-  ["📊","100 registreringer", s => s.entries >= 100], ["⚖️","Vejet 5 gange", s => s.weighs >= 5], ["🏅","Proteinmål 20 dage", s => s.protein >= 20], ["📷","50 madfotos", s => s.photo >= 50]
+  ["📊","100 registreringer", s => s.entries >= 100], ["⚖️","Vejet 5 gange", s => s.weighs >= 5], ["🏅","Proteinmål 20 dage", s => s.protein >= 20], ["📷","50 madfotos", s => s.photo >= 50],
+  ["📖","Første opskrift gemt", s => s.book >= 1], ["👨‍🍳","Lavet 5 opskrifter", s => s.cooked >= 5], ["📚","20 opskrifter i bogen", s => s.book >= 20], ["🥇","Alle andre trofæer", s => BADGES.slice(0, -1).every(b => b[2](s))]
 ];
 function renderBadges(){
   const s = stats(), got = BADGES.filter(b => b[2](s)).length;
@@ -907,6 +960,123 @@ function renderPhotos(){
     : `<div class="empty" style="grid-column:1/-1"><span class="e">📷</span>Dine madbilleder samles her</div>`;
 }
 $("#photos").onclick = (ev) => { const b = ev.target.closest("[data-day]"); if (b) { cur = b.dataset.day; go("home"); } };
+/* ---------- kitchen: recipes from what you have ---------- */
+const PREFS = [["quick","⏱️ Hurtig"],["protein","💪 Proteinrig"],["veg","🥗 Vegetar"],["light","🔥 Kalorielet"],["kids","👧 Børnevenlig"],["cheap","💰 Billig"]];
+const RTIPS = ["Kigger i køleskabet…", "Kokken tænker…", "Matcher råvarer med lækre retter…", "Regner kalorier pr. portion…", "Skriver opskrifterne…", "Næsten klar til servering…"];
+let kTab = "find", kResults = [];
+const KALT = { label:"✍️ Skriv råvarer", fn:() => { closeSheet(); setTimeout(() => $("#kIn").focus(), 300); }, text:"skriv råvarerne selv" };
+const K = () => (S.kitchen ||= { have:[], prefs:["protein"], servings:2, useKcal:true });
+$("#kSeg").onclick = (ev) => { const b = ev.target.closest("[data-k]"); if (b) { kTab = b.dataset.k; renderKitchen(); } };
+function kcalLeft(){ const g = goals(), t = totals(dkey(new Date())); return Math.round(Math.max(300, Math.min(1200, g.kcal - t.kcal)) / 10) * 10; }
+function renderKitchen(){
+  $$("#kSeg button").forEach(x => x.classList.toggle("on", x.dataset.k === kTab));
+  ["find","book","favs"].forEach(t => $("#k-" + t).style.display = t === kTab ? "" : "none");
+  if (kTab === "favs") return renderFavs();
+  if (kTab === "book") return renderBook();
+  const k = K();
+  $("#kIng").innerHTML = k.have.length ? k.have.map((h, i) => `<span>${esc(h)}<button data-rm="${i}" aria-label="Fjern ${esc(h)}">✕</button></span>`).join("")
+    : `<p class="small" style="margin:0 4px">Ingen råvarer endnu – tag et billede eller skriv dem.</p>`;
+  $("#kPrefs").innerHTML = PREFS.map(([id, n]) => `<button class="chip ${k.prefs.includes(id) ? "on" : ""}" data-p="${id}">${n}</button>`).join("");
+  $("#kServ").value = k.servings;
+  $("#kKcal").classList.toggle("on", !!k.useKcal);
+  $("#kKcal").textContent = (k.useKcal ? "✓ " : "") + "Ca. " + kcalLeft() + " kcal/portion";
+  renderResults();
+}
+function addHave(list){
+  const k = K();
+  list.map(x => String(x).trim().toLowerCase()).filter(x => x && x.length < 40).forEach(x => { if (!k.have.includes(x)) k.have.push(x); });
+  k.have = k.have.slice(0, 40); save(); renderKitchen();
+}
+$("#kAdd").onclick = () => { const v = $("#kIn").value; if (!v.trim()) return $("#kIn").focus(); addHave(v.split(/[,;]+/)); $("#kIn").value = ""; $("#kIn").focus(); };
+$("#kIn").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("#kAdd").click(); } };
+$("#kIng").onclick = (ev) => { const b = ev.target.closest("[data-rm]"); if (!b) return; K().have.splice(+b.dataset.rm, 1); save(); renderKitchen(); };
+$("#kPrefs").onclick = (ev) => { const b = ev.target.closest("[data-p]"); if (!b) return; const k = K(), p = b.dataset.p; k.prefs = k.prefs.includes(p) ? k.prefs.filter(x => x !== p) : [...k.prefs, p]; save(); renderKitchen(); };
+$("#k-find").querySelector(".step").onclick = (ev) => { const b = ev.target.closest("[data-sv]"); if (!b) return; const k = K(); k.servings = Math.max(1, Math.min(8, k.servings + +b.dataset.sv)); save(); renderKitchen(); };
+$("#kKcal").onclick = () => { const k = K(); k.useKcal = !k.useKcal; save(); renderKitchen(); };
+$("#kCam").onclick = () => $("#fridgeCam").click();
+$("#kGal").onclick = () => $("#fridgeGal").click();
+["fridgeCam", "fridgeGal"].forEach(id => $("#" + id).onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  let img; try { img = await shrink(f, 1024, 0.82); } catch { return toast("Kunne ikke læse billedet"); }
+  fridgeFlow(img);
+});
+async function fridgeFlow(img){
+  const stop = loading(img, ["Kigger i køleskabet…", "Finder råvarerne…", "Næsten færdig…"]);
+  let seen;
+  try { seen = (await callWorker({ mode:"fridge", image:img }, 45000)).seen || []; }
+  catch { stop(); if (!PREVIEW) return aiFailed(() => fridgeFlow(img), `<img class="preview" src="${img}" alt="">`, KALT); seen = ["kyllingebryst", "peberfrugt", "løg", "ris", "æg", "skyr"]; }
+  stop();
+  if (!seen.length) { openSheet(`<img class="preview" src="${img}" alt=""><div class="empty"><span class="e">🤔</span>Jeg kunne ikke se nogen madvarer. Prøv et tættere billede med lys – eller skriv dem selv.</div>`); return; }
+  const before = K().have.length; addHave(seen); closeSheet();
+  toast("🥕 Fandt " + seen.length + " råvarer" + (K().have.length > before ? " – ret listen til og tryk Find" : ""));
+}
+$("#kGo").onclick = () => recipeFlow();
+async function recipeFlow(){
+  const k = K();
+  if (!k.have.length) { toast("Tilføj mindst én råvare først"); return $("#kIn").focus(); }
+  const stop = loading("", RTIPS);
+  try { kResults = (await callWorker({ mode:"recipes", have:k.have, prefs:k.prefs, servings:k.servings, kcal:k.useKcal ? kcalLeft() : 0 }, 90000)).recipes || []; }
+  catch { stop(); if (!PREVIEW) return aiFailed(recipeFlow, "", KALT); kResults = demoRecipes(); }
+  stop(); closeSheet();
+  if (!kResults.length) return toast("Ingen opskrifter denne gang – prøv igen");
+  renderResults(); setTimeout(() => $("#kRes").scrollIntoView({ behavior:"smooth", block:"start" }), 50);
+}
+function demoRecipes(){
+  return [{ title:"Demo: Kyllingewok med peberfrugt", emoji:"🥘", minutes:20, servings:2, grams:450, kcal:540, protein:42, carbs:52, fat:16, why:"Hurtig, proteinrig og fuld af farver.",
+    ingredients:[{ name:"kyllingebryst", amount:"400 g", have:true }, { name:"peberfrugt", amount:"2 stk", have:true }, { name:"ris", amount:"2 dl", have:true }, { name:"ingefær", amount:"2 cm", have:false }],
+    steps:["Kog risene.", "Skær kylling og grønt i strimler.", "Steg kyllingen gylden.", "Tilsæt grønt og ingefær, og server med ris."], video:"kylling wok opskrift" }];
+}
+const recipeCard = (r, i, src) => `<button class="rcard glass" data-r="${src}:${i}"><span class="re">${esc(r.emoji)}</span><div style="min-width:0">
+  <b>${esc(r.title)}</b><div class="meta"><span>⏱️ ${r.minutes} min</span><span>🔥 ${r.kcal} kcal</span><span>💪 ${r.protein} g</span>${r.ingredients.some(x => !x.have) ? `<span>🛒 ${r.ingredients.filter(x => !x.have).length} mangler</span>` : `<span>✓ har alt</span>`}</div>
+  ${r.why ? `<p>${esc(r.why)}</p>` : ""}</div></button>`;
+function renderResults(){
+  $("#kRes").innerHTML = kResults.length ? `<div class="hdr2"><h2>Forslag til dig</h2><button class="chip" id="kMore">🔄 Nye forslag</button></div>` + kResults.map((r, i) => recipeCard(r, i, "res")).join("") : "";
+  const m = $("#kMore"); if (m) m.onclick = recipeFlow;
+}
+function renderBook(){
+  const b = S.recipes || [];
+  $("#bookList").innerHTML = b.length ? b.map((r, i) => recipeCard(r, i, "book")).join("")
+    : `<div class="card glass"><div class="empty"><span class="e">📖</span>Din inspirationsbog er tom.<br>Find en opskrift og tryk 🔖 Gem – så samles dine favoritretter her.</div></div>`;
+}
+document.addEventListener("click", (ev) => {
+  const c = ev.target.closest("[data-r]"); if (!c) return;
+  const [src, i] = c.dataset.r.split(":"); const r = (src === "book" ? S.recipes : kResults)[+i]; if (r) openRecipe(r);
+});
+const isSaved = (r) => (S.recipes || []).some(x => x.title === r.title);
+function openRecipe(r){
+  const haveSet = K().have;
+  const has = (n) => haveSet.some(h => n.toLowerCase().includes(h) || h.includes(n.toLowerCase()));
+  const ing = r.ingredients.map(x => ({ ...x, ok:x.have || has(x.name) }));
+  const miss = ing.filter(x => !x.ok);
+  const q = encodeURIComponent((r.video || r.title) + (/(opskrift|recipe)/i.test(r.video || "") ? "" : " opskrift"));
+  openSheet(`<div class="rhead"><span class="re">${esc(r.emoji)}</span><div><h2 style="margin:0">${esc(r.title)}</h2>${r.why ? `<p class="small" style="margin:4px 0 0">${esc(r.why)}</p>` : ""}</div></div>
+    <div class="rmeta"><div><b>${r.minutes}</b><span>min</span></div><div><b>${r.kcal}</b><span>kcal/portion</span></div><div><b>${r.protein} g</b><span>protein</span></div><div><b>${r.servings}</b><span>${r.servings === 1 ? "person" : "personer"}</span></div></div>
+    <a class="btn vid" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" style="margin-bottom:14px">▶ Se video af retten</a>
+    <h3 style="margin:0 0 6px">Ingredienser</h3>
+    <ul class="rlist">${ing.map(x => `<li class="${x.ok ? "" : "miss"}"><span>${x.ok ? "✓" : "🛒"} ${esc(x.name)}</span><small>${esc(x.amount)}</small></li>`).join("")}</ul>
+    <h3 style="margin:0 0 10px">Sådan gør du</h3>
+    <ol class="rsteps">${r.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    <p class="small" style="margin:-6px 2px 14px">Pr. portion: ${r.kcal} kcal · P ${r.protein} g · K ${r.carbs} g · F ${r.fat} g (AI-skøn)</p>
+    <div class="two"><button class="btn ghost" id="rSave">${isSaved(r) ? "🔖 Gemt" : "🔖 Gem i bog"}</button><button class="btn" id="rLog">🍽️ Log 1 portion</button></div>
+    ${miss.length ? `<button class="btn ghost" id="rShop" style="margin-top:10px">📋 Kopiér indkøbsliste (${miss.length})</button>` : ""}`);
+  $("#rSave").onclick = () => {
+    if (isSaved(r)) { S.recipes = S.recipes.filter(x => x.title !== r.title); $("#rSave").textContent = "🔖 Gem i bog"; toast("Fjernet fra bogen"); }
+    else { S.recipes = [{ ...r, saved:Date.now() }, ...(S.recipes || [])].slice(0, 60); $("#rSave").textContent = "🔖 Gemt"; toast("📖 Gemt i din inspirationsbog"); setTimeout(checkBadges, 2700); }
+    buzz(); save(); if (kTab === "book") renderBook();
+  };
+  $("#rLog").onclick = () => {
+    pendingMeal = guessMeal();
+    review({ meal:r.title, items:[{ name:r.title, emoji:r.emoji, grams:r.grams || 400, kcal:r.kcal, protein:r.protein, carbs:r.carbs, fat:r.fat }] }, {});
+    R.recipe = true;
+  };
+  const sh = $("#rShop");
+  if (sh) sh.onclick = async () => {
+    const txt = "Indkøb – " + r.title + "\n" + miss.map(x => "• " + x.name + (x.amount ? " (" + x.amount + ")" : "")).join("\n");
+    try { await navigator.clipboard.writeText(txt); toast("📋 Indkøbsliste kopieret"); }
+    catch { toast("Kunne ikke kopiere – " + miss.map(x => x.name).join(", ")); }
+  };
+}
+
 /* ---------- weight ---------- */
 const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString("da-DK", { minimumFractionDigits:1, maximumFractionDigits:1 });
 const wsSorted = () => S.weights.slice().sort((a, b) => a.d.localeCompare(b.d));
@@ -1085,7 +1255,7 @@ const Sync = (() => {
   let fb = null, db = null, user = null, unsubs = [], timer = null, ready = false;
   const sent = {};                      /* key -> JSON last written/received */
   const strip = (o) => { const { u, ...r } = o || {}; return JSON.stringify(r); };
-  const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights });
+  const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights, recipes:S.recipes || [] });
   let state = "";
   const TITLES = { "":"Ikke logget ind – data kun på denne telefon", on:"Online · alt er gemt i skyen", busy:"Gemmer…", off:"Offline – gemmes på telefonen og synkroniseres, når nettet er tilbage", err:"Fejl ved synkronisering" };
   const dot = (cls) => {
@@ -1122,7 +1292,7 @@ const Sync = (() => {
     unsubs.push(ref.onSnapshot(snap => {
       const r = snap.data();
       if (r && (r.u || 0) > (S.meta?.u || 0)) {
-        S.profile = Object.assign({}, S.profile, r.profile || {}); S.favorites = r.favorites || []; S.weights = r.weights || [];
+        S.profile = Object.assign({}, S.profile, r.profile || {}); S.favorites = r.favorites || []; S.weights = r.weights || []; S.recipes = r.recipes || [];
         S.meta = { u:r.u }; sent.user = JSON.stringify(userDoc()); persist(); refresh();
       }
       if (firstUser) { firstUser = false; if (!r) sent.user = null; maybeReady(); }
@@ -1147,7 +1317,7 @@ const Sync = (() => {
   }
   const err = (e) => { dot("err"); console.warn(e); if (/permission/i.test(e.message)) toast("⚠️ Sky-synk: adgang nægtet – tjek Firestore-reglerne"); };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-  function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderFavs(); renderStreak(); }
+  function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderKitchen(); renderStreak(); }
 
   function queue(){ if (!user || !ready) return; clearTimeout(timer); dot("busy"); timer = setTimeout(push, 800); }
   async function push(){
@@ -1200,7 +1370,7 @@ $("#cloudBtn").onclick = () => go("profile");
 function go(v){
   $$("nav [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  if (v === "home") renderHome(); if (v === "stats") renderStats(); if (v === "favs") renderFavs(); if (v === "profile") renderProfile();
+  if (v === "home") renderHome(); if (v === "stats") renderStats(); if (v === "favs") renderKitchen(); if (v === "profile") renderProfile();
   scrollTo({ top:0, behavior:"smooth" });
 }
 $$("nav [data-v]").forEach(b => b.onclick = () => { buzz(8); go(b.dataset.v); });

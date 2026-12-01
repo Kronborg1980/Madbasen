@@ -21,6 +21,21 @@ const RULES =
   "Brug realistiske danske portioner og typiske næringsværdier. Sæt drink:true for drikkevarer. " +
   "Hvis du ikke ser mad, returnér {\"meal\":\"\",\"items\":[]}.";
 
+const FRIDGE_PROMPT = "Billedet viser et køleskab, en fryser, et køkkenskab eller madvarer på et bord. List alle madvarer og råvarer du tydeligt kan se. " +
+  "Svar KUN med et JSON-array af korte danske navne uden mærkenavne, fx [\"mælk\",\"æg\",\"peberfrugt\",\"kyllingebryst\"]. Gæt ikke – udelad det du er i tvivl om.";
+
+const PREFS = { quick:"højst 20 minutter", protein:"højt proteinindhold (mindst 30 g pr. portion)", veg:"vegetarisk", light:"kalorielet", kids:"børnevenlig", cheap:"billig" };
+const RECIPE_PROMPT = (have, prefs, servings, kcal) =>
+  "Du er en dansk kok og klinisk diætist. Foreslå 4 forskellige, lækre, sunde og realistiske hverdagsretter, der primært bruger disse råvarer: " + have.join(", ") + ". " +
+  "Antag at basisvarer findes (salt, peber, olie, smør, mel, sukker, almindelige krydderier, bouillon). Du må tilføje højst 3 ekstra ingredienser pr. ret – markér dem med \"have\":false. " +
+  (prefs.length ? "Ønsker: " + prefs.join(", ") + ". " : "") +
+  "Opskrifterne er til " + servings + " personer. " + (kcal ? "Sigt efter ca. " + kcal + " kcal pr. portion. " : "") +
+  "Svar KUN med gyldig JSON uden forklaring i præcis dette format:\n" +
+  '{"recipes":[{"title":"dansk navn","emoji":"🍝","minutes":25,"servings":' + servings + ',"grams":450,"kcal":520,"protein":38,"carbs":45,"fat":18,' +
+  '"why":"én kort sætning om hvorfor den er lækker og sund","ingredients":[{"name":"kyllingebryst","amount":"400 g","have":true}],' +
+  '"steps":["kort trin 1","kort trin 2"],"video":"kort YouTube-søgning, fx \\"kylling wok opskrift\\""}]}\n' +
+  "grams, kcal, protein, carbs og fat gælder for ÉN portion. 4-8 trin pr. ret. Brug danske mål (g, dl, spsk, tsk, stk).";
+
 const PHOTO_PROMPT = "Du er en erfaren klinisk diætist. Se på billedet og find al mad og drikke. Anslå portionsstørrelsen ud fra tallerken, bestik og hænder. " + RULES;
 const TEXT_PROMPT = (t) => "Du er en erfaren klinisk diætist. Brugeren beskriver hvad de har spist/drukket: \"" + t + "\". Del det op i fødevarer. " + RULES;
 
@@ -41,6 +56,8 @@ export default {
 
     let body;
     try { body = await req.json(); } catch { return json({ error: "bad json" }, 400, cors); }
+    if (body.mode === "fridge") return fridge(env, body, cors);
+    if (body.mode === "recipes") return recipes(env, body, cors);
     const text = typeof body.text === "string" ? body.text.trim().slice(0, 500) : "";
     const image = typeof body.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(body.image) && body.image.length < 2_500_000 ? body.image : "";
     const hint = typeof body.hint === "string" ? body.hint.trim().slice(0, 200) : "";
@@ -70,6 +87,54 @@ export default {
     return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
   }
 };
+
+async function fridge(env, body, cors) {
+  const image = typeof body.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(body.image) && body.image.length < 2_500_000 ? body.image : "";
+  if (!image) return json({ error: "no image" }, 400, cors);
+  const errors = [];
+  for (const m of MODELS) {
+    try {
+      const out = await ask(env, m, FRIDGE_PROMPT, image);
+      const mm = out.match(/\[[\s\S]*?\]/);
+      let arr = null; if (mm) { try { arr = JSON.parse(mm[0]); } catch {} }
+      if (!Array.isArray(arr)) arr = out.split(/[\n,;•]+/);
+      const seen = [...new Set(arr.map((x) => String(x).replace(/["*\[\]\-]/g, "").trim().toLowerCase()).filter((x) => x.length > 1 && x.length < 40))].slice(0, 40);
+      return json({ seen, model: m.id }, 200, cors);
+    } catch (e) { errors.push(m.id.split("/").pop() + ": " + String(e && e.message || e).slice(0, 160)); }
+  }
+  return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
+}
+
+async function recipes(env, body, cors) {
+  const clean = (a, n, len) => (Array.isArray(a) ? a : []).map((x) => String(x).replace(/["\\]/g, "").trim().slice(0, len)).filter(Boolean).slice(0, n);
+  const have = clean(body.have, 40, 40);
+  if (!have.length) return json({ error: "no ingredients" }, 400, cors);
+  const prefs = clean(body.prefs, 6, 20).map((p) => PREFS[p]).filter(Boolean);
+  const servings = Math.max(1, Math.min(8, Math.round(Number(body.servings) || 2)));
+  const kcal = Math.max(0, Math.min(2000, Math.round(Number(body.kcal) || 0)));
+  const prompt = RECIPE_PROMPT(have, prefs, servings, kcal);
+  const errors = [];
+  for (const id of ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct"]) {
+    try {
+      const out = pick(await run(env, id, { messages: [{ role: "user", content: prompt }], max_tokens: 3500, temperature: 0.6 }));
+      const m = out.match(/\{[\s\S]*\}/);
+      if (!m) { errors.push(id + ": no json"); continue; }
+      let o; try { o = JSON.parse(m[0]); } catch { errors.push(id + ": bad json"); continue; }
+      const list = (Array.isArray(o.recipes) ? o.recipes : []).slice(0, 6).map((r) => ({
+        title: String(r.title || "Ret").slice(0, 70), emoji: String(r.emoji || "🍽️").slice(0, 4),
+        minutes: num(r.minutes, 300) || 30, servings: num(r.servings, 12) || servings, grams: num(r.grams, 2000) || 400,
+        kcal: num(r.kcal, 3000), protein: num(r.protein, 300), carbs: num(r.carbs, 400), fat: num(r.fat, 300),
+        why: String(r.why || "").slice(0, 200),
+        ingredients: (Array.isArray(r.ingredients) ? r.ingredients : []).slice(0, 20).map((i) => ({ name: String(i.name || i).slice(0, 50), amount: String(i.amount || "").slice(0, 30), have: i.have !== false })),
+        steps: (Array.isArray(r.steps) ? r.steps : []).slice(0, 12).map((x) => String(x).slice(0, 300)),
+        video: String(r.video || r.title || "").slice(0, 80)
+      })).filter((r) => r.ingredients.length && r.steps.length);
+      if (list.length) return json({ recipes: list, model: id }, 200, cors);
+      errors.push(id + ": empty");
+    } catch (e) { errors.push(id.split("/").pop() + ": " + String(e && e.message || e).slice(0, 160)); }
+  }
+  return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
+}
 
 async function ask(env, m, prompt, image) {
   const args = m.style === "parts"
