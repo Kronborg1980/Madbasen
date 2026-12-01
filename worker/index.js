@@ -11,7 +11,7 @@ const TEXT_MODELS = [
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 ];
 /* GitHub Pages + local testing + Claude artifact preview */
-const ALLOWED = /^https:\/\/(kronborg1980|kronborgnielsen|muhre93)\.github\.io$|^http:\/\/localhost(:\d+)?$|^https:\/\/[a-z0-9.-]+\.(claudeusercontent\.com|claude\.ai)$/i;
+const ALLOWED = /^https:\/\/(kronborg1980|kronborgnielsen)\.github\.io$|^http:\/\/localhost(:\d+)?$|^https:\/\/[a-z0-9.-]+\.(claudeusercontent\.com|claude\.ai)$/i;
 
 const RULES =
   "Svar KUN med gyldig JSON i præcis dette format, uden forklaring:\n" +
