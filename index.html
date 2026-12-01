@@ -139,7 +139,7 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 .hdr2 h2{margin:0;font-size:20px}
 .list-day{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
 .list-day:first-child{border-top:0}
-.sync{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-left:6px;vertical-align:middle}.sync.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.sync.busy{background:var(--c)}
+.sync{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-left:6px;vertical-align:middle}.sync.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.sync.busy{background:var(--c);animation:pulse 1s ease-in-out infinite}.sync.off{background:var(--bad);box-shadow:0 0 8px var(--bad)}@keyframes pulse{50%{opacity:.35}}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -816,7 +816,19 @@ const Sync = (() => {
   const sent = {};                      /* key -> JSON last written/received */
   const strip = (o) => { const { u, ...r } = o || {}; return JSON.stringify(r); };
   const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights });
-  const dot = (cls) => { const d = $("#syncDot"); if (d) d.className = "sync " + (cls || ""); };
+  let state = "";
+  const TITLES = { "":"Ikke logget ind – data kun på denne telefon", on:"Online · alt er gemt i skyen", busy:"Gemmer…", off:"Offline – gemmes på telefonen og synkroniseres, når nettet er tilbage", err:"Fejl ved synkronisering" };
+  const dot = (cls) => {
+    if (cls !== undefined) state = cls || "";
+    const shown = !navigator.onLine ? "off" : state === "err" ? "off" : state;
+    const d = $("#syncDot"); if (!d) return;
+    d.className = "sync " + shown;
+    $("#cloudBtn").title = TITLES[!navigator.onLine ? "off" : state] || "";
+    $("#cloudBtn").setAttribute("aria-label", "Sky-synk: " + (TITLES[!navigator.onLine ? "off" : state] || ""));
+    const st = $("#acStat"); if (st && user && (shown === "off")) st.textContent = TITLES[!navigator.onLine ? "off" : "err"];
+  };
+  addEventListener("offline", () => { dot(); toast("📴 Offline – det du logger, gemmes på telefonen"); });
+  addEventListener("online", () => { dot(); if (user) { toast("🟢 Online igen – synkroniserer"); queue(); } });
 
   function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   async function init(){
@@ -825,7 +837,7 @@ const Sync = (() => {
     try {
       await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
       await Promise.all([loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`), loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`)]);
-    } catch { dot(); return; }
+    } catch { dot("err"); return; }
     fb = firebase; fb.initializeApp(FIREBASE); db = fb.firestore();
     fb.auth().getRedirectResult().catch(() => {});
     fb.auth().onAuthStateChanged(onUser);
@@ -833,7 +845,7 @@ const Sync = (() => {
   function onUser(u){
     unsubs.forEach(f => f()); unsubs = []; ready = false; user = u;
     renderAcct();
-    if (!u) return dot();
+    if (!u) return dot("");
     dot("busy");
     const ref = db.collection("users").doc(u.uid);
     let firstDays = true, firstUser = true;
@@ -863,7 +875,7 @@ const Sync = (() => {
     }, err));
     let n = 0; function maybeReady(){ if (++n === 2) { ready = true; push(); } }
   }
-  const err = (e) => { dot(); console.warn(e); if (/permission/i.test(e.message)) toast("⚠️ Sky-synk: adgang nægtet – tjek Firestore-reglerne"); };
+  const err = (e) => { dot("err"); console.warn(e); if (/permission/i.test(e.message)) toast("⚠️ Sky-synk: adgang nægtet – tjek Firestore-reglerne"); };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderFavs(); renderStreak(); }
 
