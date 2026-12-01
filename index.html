@@ -277,7 +277,14 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 /* ---------- config ---------- */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Firebase web config (Project settings → Your apps → Web app). null = cloud sync off */
-const FIREBASE = null;
+const FIREBASE = {
+  apiKey: "AIzaSyCbc0RWbaMjasHVPKm-QSWJeXCln9bbw7E",
+  authDomain: "madbasen.firebaseapp.com",
+  projectId: "madbasen",
+  storageBucket: "madbasen.firebasestorage.app",
+  messagingSenderId: "1013755048721",
+  appId: "1:1013755048721:web:19cfac950f40d8031192b0"
+};
 const KEY = "madbasen.v1";
 const MEALS = [
   { id:"breakfast", name:"Morgenmad", e:"🥐" },
