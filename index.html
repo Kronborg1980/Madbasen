@@ -189,6 +189,16 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
 .past button{padding:6px 12px;border-radius:10px;background:var(--glass2);font-weight:600;white-space:nowrap}
 .datebar .d{cursor:pointer}.datebar .d small::after{content:" 📅";font-size:11px}
 .dchips{margin-bottom:12px}.dchips .chip.on{background:var(--c);color:#1a1300}
+.datebar{position:relative;transition:border-color .3s,background .3s,box-shadow .3s}
+.datebar.live{border-color:rgba(126,242,157,.55);box-shadow:0 0 0 1px rgba(126,242,157,.15),0 0 24px rgba(126,242,157,.12)}
+.datebar.old{border-color:rgba(255,209,102,.7);background:rgba(255,209,102,.10);box-shadow:0 0 24px rgba(255,209,102,.15)}
+.livetag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.livetag.live{background:#0f2a1a;color:var(--ok);border:1px solid rgba(126,242,157,.5)}
+.livetag.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 1.4s ease-in-out infinite}
+.livetag.old{background:#2b2408;color:var(--c);border:1px solid rgba(255,209,102,.6)}
+.fab.old{background:linear-gradient(135deg,#ffd166,#ff9f43);box-shadow:0 10px 30px rgba(255,209,102,.45)}
+.fab .fd{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2b2408;color:var(--c);border:1px solid rgba(255,209,102,.6);white-space:nowrap}
+.fab{position:relative}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -201,7 +211,8 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
 
   <!-- HOME -->
   <section class="view on" id="v-home">
-    <div class="datebar glass">
+    <div class="datebar glass live" id="dateBar">
+      <span class="livetag live" id="liveTag"><i></i>LIVE · I DAG</span>
       <button id="prevDay" aria-label="Forrige dag">‹</button>
       <div class="d" id="dateLbl" role="button" tabindex="0" aria-label="Vælg dato">I dag<small></small></div>
       <input type="date" id="datePick" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
@@ -442,6 +453,13 @@ function renderHome(){
   const rel = cur === today ? "I dag" : cur === dkey(Date.now() - 864e5) ? "I går" : dt.toLocaleDateString("da-DK", { weekday:"long" });
   $("#dateLbl").innerHTML = esc(rel.charAt(0).toUpperCase() + rel.slice(1)) + "<small>" + dt.toLocaleDateString("da-DK", { day:"numeric", month:"long", year:"numeric" }) + "</small>";
   $("#nextDay").style.visibility = cur >= today ? "hidden" : "visible";
+  const live = cur >= today, db = $("#dateBar"), lt = $("#liveTag"), fab = $("#fab");
+  db.classList.toggle("live", live); db.classList.toggle("old", !live);
+  lt.className = "livetag " + (live ? "live" : "old");
+  lt.innerHTML = live ? "<i></i>LIVE · I DAG" : "⏪ TIDLIGERE DAG";
+  fab.classList.toggle("old", !live);
+  fab.innerHTML = live ? "📸" : `📸<span class="fd">${esc(dayLabel(cur).replace(/^i /, ""))}</span>`;
+  fab.setAttribute("aria-label", live ? "Log mad i dag" : "Log mad på " + dayLabel(cur));
   const pb = $("#pastBar");
   if (cur < today) { pb.style.display = "flex"; pb.innerHTML = `<span>✏️ Du logger på <b>${esc(dayLabel(cur))}</b> – mad og vand gemmes på den dag</span><button id="toToday">I dag ›</button>`; $("#toToday").onclick = () => { cur = today; renderHome(); }; }
   else pb.style.display = "none";
@@ -1429,10 +1447,13 @@ addEventListener("appinstalled", () => { $("#installCard").style.display = "none
 $("#installBtn").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; $("#installCard").style.display = "none"; };
 /* new day while the app was open in the background → jump to today */
 let lastToday = dkey(new Date());
+let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible") { hiddenAt = Date.now(); return; }
   const t = dkey(new Date());
   if (t !== lastToday) { if (cur === lastToday) cur = t; lastToday = t; }
+  /* been away a while on an old day → go back to live, so nothing is logged on the wrong day by mistake */
+  if (cur !== t && hiddenAt && Date.now() - hiddenAt > 5 * 60000) { cur = t; setTimeout(() => toast("🟢 Tilbage på i dag (live)"), 300); }
   const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats();
 });
 /* PWA: offline + install, and the home-screen "Foto" shortcut */
