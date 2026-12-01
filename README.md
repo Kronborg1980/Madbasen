@@ -5,6 +5,13 @@ Tag et billede af din mad – AI'en finder retterne og regner kalorier, protein,
 - **App:** `index.html` (single-file, GitHub Pages)
 - **AI-server:** `worker/` (Cloudflare Worker med Workers AI – ingen API-nøgler)
 
+## Funktioner
+- 📸 Foto → AI finder retter, gram, kcal og makroer · 🔁 "Ret med AI" hvis den gætter forkert
+- ✍️ Skriv hvad du spiste · 🏷️ Stregkode (Open Food Facts) · ⚡ Hurtig kcal · ⭐ Favoritter · ↻ Som i går
+- 💧 Vand (glas + 250/500 ml) · 💡 Dagens tip · 🔥 Streak · 🏆 12 trofæer · 📷 Fotodagbog
+- 📊 Statistik 7/30/90 dage, makrofordeling, vægtkurve med målvægt
+- ☁️ Google-login + Firestore-synk (lokal først, virker offline) · 🟢/🔴 online-prik · 📲 installérbar PWA
+
 ## Opsætning
 1. **GitHub Pages:** Settings → Pages → Branch `main`, folder `/ (root)`.
 2. **Worker:** Cloudflare → Workers & Pages → Create → Import a repository → vælg `madbasen`, sæt *Root directory* til `worker`. Navnet bliver `madbasen-ai`.
