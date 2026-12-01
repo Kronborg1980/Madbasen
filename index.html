@@ -185,6 +185,10 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 .rsteps li::before{content:counter(st);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--kcal),var(--f));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 a.btn{text-align:center;text-decoration:none;color:var(--txt)}
 .vid{background:linear-gradient(135deg,#ff3d3d,#c4302b);box-shadow:0 8px 24px rgba(255,61,61,.3)}
+.past{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:-6px 0 14px;border-radius:16px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);font-size:14px}
+.past button{padding:6px 12px;border-radius:10px;background:var(--glass2);font-weight:600;white-space:nowrap}
+.datebar .d{cursor:pointer}.datebar .d small::after{content:" 📅";font-size:11px}
+.dchips{margin-bottom:12px}.dchips .chip.on{background:var(--c);color:#1a1300}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -199,7 +203,8 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
   <section class="view on" id="v-home">
     <div class="datebar glass">
       <button id="prevDay" aria-label="Forrige dag">‹</button>
-      <div class="d" id="dateLbl">I dag<small></small></div>
+      <div class="d" id="dateLbl" role="button" tabindex="0" aria-label="Vælg dato">I dag<small></small></div>
+      <input type="date" id="datePick" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
       <button id="nextDay" aria-label="Næste dag">›</button>
     </div>
     <div class="hero glass">
@@ -222,6 +227,7 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
       <div class="kpi glass"><b id="kGoal">0</b><span>mål</span></div>
       <div class="kpi glass"><b id="kCount">0</b><span>registreringer</span></div>
     </div>
+    <div class="past" id="pastBar" style="display:none"></div>
     <div class="tip glass" id="tip" style="display:none"></div>
     <div class="water glass">
       <div class="top"><b>💧 Vand</b><span id="wTxt">0 / 2000 ml</span></div>
@@ -436,6 +442,9 @@ function renderHome(){
   const rel = cur === today ? "I dag" : cur === dkey(Date.now() - 864e5) ? "I går" : dt.toLocaleDateString("da-DK", { weekday:"long" });
   $("#dateLbl").innerHTML = esc(rel.charAt(0).toUpperCase() + rel.slice(1)) + "<small>" + dt.toLocaleDateString("da-DK", { day:"numeric", month:"long", year:"numeric" }) + "</small>";
   $("#nextDay").style.visibility = cur >= today ? "hidden" : "visible";
+  const pb = $("#pastBar");
+  if (cur < today) { pb.style.display = "flex"; pb.innerHTML = `<span>✏️ Du logger på <b>${esc(dayLabel(cur))}</b> – mad og vand gemmes på den dag</span><button id="toToday">I dag ›</button>`; $("#toToday").onclick = () => { cur = today; renderHome(); }; }
+  else pb.style.display = "none";
 
   const left = g.kcal - r0(t.kcal);
   $("#kLeft").textContent = Math.abs(left).toLocaleString("da-DK");
@@ -478,6 +487,33 @@ function itemRow(e){
     <div class="nm"><b>${esc(e.name)}</b><small>${e.grams ? `${r0(e.grams)} ${e.drink ? "ml" : "g"} · P ${r0(e.p)} · K ${r0(e.c)} · F ${r0(e.f)}` : `Hurtig registrering${e.p ? " · P " + r0(e.p) : ""}`}</small></div>
     <div class="kc">${r0(e.kcal)}</div></div>`;
 }
+/* "i dag", "i går", "i forgårs", else weekday + date */
+function dayLabel(k){
+  const t = dkey(new Date());
+  if (k === t) return "i dag";
+  if (k === shiftDay(t, -1)) return "i går";
+  if (k === shiftDay(t, -2)) return "i forgårs";
+  return new Date(k + "T12:00:00").toLocaleDateString("da-DK", { weekday:"long", day:"numeric", month:"short" });
+}
+/* date picker chips used when logging: today, yesterday, day before, or any date */
+function dateChips(sel, id){
+  const t = dkey(new Date()), opts = [t, shiftDay(t, -1), shiftDay(t, -2)];
+  const lbl = { [t]:"I dag", [opts[1]]:"I går", [opts[2]]:"I forgårs" };
+  const other = !opts.includes(sel);
+  return `<div class="chips dchips" id="${id}">${opts.map(k => `<button class="chip ${k === sel ? "on" : ""}" data-d="${k}">${lbl[k]}</button>`).join("")}
+    <button class="chip ${other ? "on" : ""}" data-d="pick">📅 ${other ? esc(dayLabel(sel)) : "Anden dag"}</button>
+    <input type="date" max="${t}" value="${sel}" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px"></div>`;
+}
+function bindDateChips(id, get, set, redraw){
+  const box = $("#" + id); if (!box) return;
+  const inp = box.querySelector("input[type=date]");
+  box.onclick = (ev) => {
+    const c = ev.target.closest("[data-d]"); if (!c) return;
+    if (c.dataset.d === "pick") { try { inp.showPicker(); } catch { inp.style.cssText = "margin-top:8px;width:100%"; inp.focus(); } return; }
+    set(c.dataset.d); redraw();
+  };
+  inp.onchange = () => { const v = inp.value; if (v && v <= dkey(new Date())) { set(v); redraw(); } };
+}
 const shiftDay = (k, n) => { const x = new Date(k + "T12:00:00"); x.setDate(x.getDate() + n); return dkey(x); };
 function copyYesterday(meal){
   const ys = (S.days[shiftDay(cur, -1)]?.entries || []).filter(e => e.meal === meal); if (!ys.length) return;
@@ -513,6 +549,8 @@ function renderStreak(){
   $("#streak").textContent = "🔥 " + s + (s === 1 ? " dag" : " dage");
 }
 
+$("#dateLbl").onclick = () => { const i = $("#datePick"); i.max = dkey(new Date()); i.value = cur; try { i.showPicker(); } catch { i.style.cssText = "position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:5"; i.focus(); } };
+$("#datePick").onchange = (ev) => { const v = ev.target.value; if (v && v <= dkey(new Date())) { cur = v; ev.target.style.cssText = "position:absolute;opacity:0;pointer-events:none;width:1px;height:1px"; renderHome(); } };
 $("#prevDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() - 1); cur = dkey(d); renderHome(); };
 $("#nextDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() + 1); cur = dkey(d); renderHome(); };
 $("#glasses").onclick = (ev) => {
@@ -564,18 +602,21 @@ $("#fab").onclick = () => { buzz(); openLogMenu(cur === dkey(new Date()) ? guess
 
 function quickAdd(){
   openSheet(`<h2>⚡ Hurtig kcal</h2>
+    ${dateChips(cur, "qDate")}
     <div class="chips" id="qChips">${MEALS.map(m => `<button class="chip ${m.id === pendingMeal ? "on" : ""}" data-m="${m.id}">${m.e} ${m.name}</button>`).join("")}</div>
     <div class="field"><label>Hvad var det? (valgfrit)</label><input id="qN" placeholder="fx Kantinefrokost"></div>
     <div class="two"><div class="field"><label>Kalorier</label><input id="qK" type="number" inputmode="numeric" placeholder="kcal"></div>
     <div class="field"><label>Protein (g, valgfrit)</label><input id="qP" type="number" inputmode="numeric" placeholder="g"></div></div>
     <button class="btn" id="qGo">Gem</button>`);
   setTimeout(() => $("#qK")?.focus(), 350);
-  let meal = pendingMeal;
+  let meal = pendingMeal, qd = cur;
+  const qRedraw = () => { $("#qDate").outerHTML = dateChips(qd, "qDate"); bindDateChips("qDate", null, (v) => qd = v, qRedraw); };
+  bindDateChips("qDate", null, (v) => qd = v, qRedraw);
   $("#qChips").onclick = (ev) => { const c = ev.target.closest("[data-m]"); if (c) { meal = c.dataset.m; $$(".chip", $("#qChips")).forEach(x => x.classList.toggle("on", x === c)); } };
   $("#qGo").onclick = () => {
     const k = r0($("#qK").value); if (!k) return toast("Skriv antal kalorier");
-    day().entries.push({ id:uid(), meal, name:$("#qN").value.trim() || "Hurtig registrering", emoji:"⚡", drink:false, grams:0, kcal:k, p:r0($("#qP").value), c:0, f:0, photo:"", t:Date.now() });
-    save(); closeSheet(); go("home"); toast("✅ " + k + " kcal gemt"); checkBadges();
+    day(qd).entries.push({ id:uid(), meal, name:$("#qN").value.trim() || "Hurtig registrering", emoji:"⚡", drink:false, grams:0, kcal:k, p:r0($("#qP").value), c:0, f:0, photo:"", t:qd === dkey(new Date()) ? Date.now() : new Date(qd + "T12:00:00").getTime() });
+    cur = qd; save(); closeSheet(); go("home"); toast("✅ " + k + " kcal gemt" + (qd === dkey(new Date()) ? "" : " på " + dayLabel(qd))); checkBadges();
   };
 }
 
@@ -681,7 +722,7 @@ async function textFlow(text){
 /* ---------- review & save ---------- */
 let R = null;
 function review(res, opt={}){
-  R = { meal:pendingMeal, title:res.meal || "", photo:opt.photo || "", fav:false, demo:!!opt.demo, big:opt.big || "", text:opt.text || "", hint:opt.hint || "",
+  R = { date:cur, meal:pendingMeal, title:res.meal || "", photo:opt.photo || "", fav:false, demo:!!opt.demo, big:opt.big || "", text:opt.text || "", hint:opt.hint || "",
         items:res.items.map(x => ({ name:x.name, emoji:x.emoji || "🍽️", drink:!!x.drink, grams:r0(x.grams) || 100, base:{ g:r0(x.grams) || 100, k:+x.kcal || 0, p:+x.protein || 0, c:+x.carbs || 0, f:+x.fat || 0 } })) };
   drawReview(opt.big);
 }
@@ -690,6 +731,7 @@ function drawReview(big){
   const tot = R.items.reduce((a, it) => { const v = scaled(it); a.k += v.kcal; a.p += v.p; a.c += v.c; a.f += v.f; return a; }, { k:0, p:0, c:0, f:0 });
   openSheet(`${big ? `<img class="preview" src="${big}" alt="">` : ""}
     <h2>${esc(R.title || "Dit måltid")}${R.demo ? '<span class="tag">demo – AI ikke forbundet</span>' : ""}</h2>
+    ${dateChips(R.date, "rDate")}
     <div class="chips" id="mealChips">${MEALS.map(m => `<button class="chip ${m.id === R.meal ? "on" : ""}" data-m="${m.id}">${m.e} ${m.name}</button>`).join("")}</div>
     <div id="rItems">${R.items.map((it, i) => { const v = scaled(it); const max = Math.max(500, it.base.g * 3); return `
       <div class="ritem" data-i="${i}">
@@ -715,6 +757,8 @@ function drawReview(big){
   };
   box.onclick = (ev) => { const d = ev.target.closest("[data-del]"); if (d) { R.items.splice(+d.dataset.del, 1); drawReview(big); } };
   $("#mealChips").onclick = (ev) => { const c = ev.target.closest("[data-m]"); if (c) { R.meal = c.dataset.m; $$(".chip", $("#mealChips")).forEach(x => x.classList.toggle("on", x === c)); } };
+  const rRedraw = () => { const y = $("#sheet").scrollTop; $("#rDate").outerHTML = dateChips(R.date, "rDate"); bindDateChips("rDate", null, (v) => R.date = v, rRedraw); $("#sheet").scrollTop = y; };
+  bindDateChips("rDate", null, (v) => R.date = v, rRedraw);
   $("#favT").onclick = () => { R.fav = !R.fav; $("#favT").textContent = R.fav ? "⭐ Favorit" : "☆ Gem som favorit"; buzz(); };
   $("#addItem").onclick = () => manualItem(big);
   $("#saveMeal").onclick = commitReview;
@@ -752,18 +796,18 @@ function manualItem(big){
 function commitReview(){
   const keep = R.items.filter(it => it.grams > 0);
   if (!keep.length) return toast("Tilføj mindst én fødevare");
-  const t = Date.now(), before = totals().kcal, g = goals();
+  const dk = R.date || cur, t = dk === dkey(new Date()) ? Date.now() : new Date(dk + "T12:00:00").getTime(), before = totals(dk).kcal, g = goals();
   const entries = keep.map((it, i) => { const v = scaled(it); return { id:uid(), meal:R.meal, name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, kcal:v.kcal, p:v.p, c:v.c, f:v.f, photo:i === 0 ? R.photo : "", t, ...(R.recipe ? { recipe:true } : {}) }; });
-  day().entries.push(...entries);
+  day(dk).entries.push(...entries);
   if (R.fav) {
     S.favorites.unshift({ id:uid(), title:R.title || keep.map(x => x.name).join(", "), photo:R.photo, items:keep.map(it => ({ name:it.name, emoji:it.emoji, drink:it.drink, grams:it.grams, base:it.base })) });
     S.favorites = S.favorites.slice(0, 40);
   }
   const p = keep.reduce((a, it) => a + scaled(it).p, 0);
-  save(); closeSheet(); go("home"); buzz(30);
-  const after = totals().kcal;
-  if (Math.abs(after - g.kcal) <= g.kcal * 0.05 && before < g.kcal * 0.95) { confetti(); toast("🎯 Du ramte dit dagsmål!"); }
-  else toast("✅ Gemt · " + r0(entries.reduce((a, e) => a + e.kcal, 0)) + " kcal" + (p >= 30 ? " · 💪 proteinrigt!" : ""));
+  cur = dk; save(); closeSheet(); go("home"); buzz(30);
+  const after = totals(dk).kcal, when = dk === dkey(new Date()) ? "" : " på " + dayLabel(dk);
+  if (Math.abs(after - g.kcal) <= g.kcal * 0.05 && before < g.kcal * 0.95) { confetti(); toast("🎯 Du ramte dagsmålet" + when + "!"); }
+  else toast("✅ Gemt" + when + " · " + r0(entries.reduce((a, e) => a + e.kcal, 0)) + " kcal" + (p >= 30 ? " · 💪 proteinrigt!" : ""));
   setTimeout(checkBadges, 2800);
 }
 
