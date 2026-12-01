@@ -156,6 +156,16 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
 .photos span{position:absolute;left:4px;bottom:4px;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.6)}
 .goalbar{margin-top:10px}.goalbar .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
 .fix{display:flex;gap:8px;margin:0 0 12px}.fix input{flex:1}.fix button{padding:0 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);white-space:nowrap}
+.wcard{padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.wcard .big{font-size:26px;font-weight:800;line-height:1}.wcard .big small{font-size:14px;font-weight:500;color:var(--mut)}
+.wcard .chg{font-size:13px;margin-top:4px}.wcard svg{flex:1;height:44px;min-width:0}
+.wcard .wb{padding:10px 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.up{color:var(--c)}.down{color:var(--p)}
+.wtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.wtiles div{padding:10px 6px;border-radius:14px;background:var(--glass);text-align:center}.wtiles span{display:block;font-size:11px;color:var(--mut)}.wtiles b{font-size:16px}
+.whist .list-day button{color:var(--mut);padding:0 6px;font-size:16px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}.step button{width:56px;height:56px;border-radius:16px;background:var(--glass2);border:1px solid var(--line);font-size:22px;font-weight:600}
+.step input{text-align:center;font-size:30px;font-weight:800;padding:10px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -199,6 +209,7 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
       <div class="glasses" id="glasses"></div>
       <div class="wbtns"><button data-w="-250">− 250</button><button data-w="250">+ 250 ml</button><button data-w="500">+ 500 ml</button></div>
     </div>
+    <div class="wcard glass" id="wHome"></div>
     <div id="meals"></div>
   </section>
 
@@ -214,10 +225,13 @@ video.cam{width:100%;border-radius:18px;background:#000;aspect-ratio:4/3;object-
       <div class="stat glass"><span>Gns. vand</span><b id="sW">–</b></div>
     </div>
     <div class="card glass chart" style="margin-top:14px"><h3>Makrofordeling</h3><div id="macroChart"></div></div>
-    <div class="card glass chart">
-      <div class="hdr2" style="margin:0 0 10px"><h3 style="margin:0">Vægt</h3><button class="chip" id="addWeight">+ Vej dig</button></div>
+    <div class="card glass chart" id="wCard">
+      <div class="hdr2" style="margin:0 0 10px"><h3 style="margin:0">⚖️ Vægtudvikling</h3><button class="chip" id="addWeight">+ Vej dig</button></div>
+      <div class="seg" id="wRange"><button data-w="30">1 md</button><button data-w="90" class="on">3 md</button><button data-w="365">1 år</button><button data-w="0">Alt</button></div>
       <div id="wChart"></div>
+      <div class="wtiles" id="wTiles"></div>
       <div class="goalbar" id="wGoal"></div>
+      <div class="whist" id="wHist" style="margin-top:12px"></div>
     </div>
     <div class="card glass"><h3>🏆 Trofæer <span class="small" id="bCount"></span></h3><div class="badges" id="badges"></div></div>
     <div class="card glass"><h3>📷 Fotodagbog</h3><div class="photos" id="photos"></div></div>
@@ -414,6 +428,7 @@ function renderHome(){
       <div class="acts"><button class="add" data-add="${m.id}">+ Tilføj</button>${yb}</div></div>`;
   }).join("");
   renderTip(g, t, d, cur === today);
+  renderWeightHome();
   renderStreak();
 }
 function itemRow(e){
@@ -444,6 +459,7 @@ function renderTip(g, t, d, isToday){
   else if (Math.abs(kLeft) <= g.kcal * 0.05) { e = "🎯"; title = "Ramt plet!"; text = "Du er lige omkring dit dagsmål. Flot arbejde."; }
   else if (h >= 14 && pLeft > g.protein * 0.4) { e = "💪"; title = `Du mangler ${r0(pLeft)} g protein`; text = "Fx 200 g skyr (≈ 22 g), 150 g kyllingebryst (≈ 35 g), 3 æg (≈ 19 g) eller en dåse tun (≈ 25 g)."; }
   else if (d.water + 500 <= wantWater) { e = "💧"; title = "Tid til et glas vand"; text = `Du er ca. ${wantWater - d.water} ml bagud i forhold til tidspunktet.`; }
+  else if (h < 11 && S.weights.length && dayNum(dkey(new Date())) - dayNum(wsSorted().at(-1).d) >= 7) { e = "⚖️"; title = "Ugentlig vejning?"; text = "Det er en uge siden sidst – morgenen før morgenmad giver det mest retvisende tal."; }
   else if (h >= 18 && kLeft > 300) { e = "🍽️"; title = `${r0(kLeft)} kcal tilbage i dag`; text = "Plads til et godt aftensmåltid – gerne med grønt og protein."; }
   else { e = "✨"; title = "Godt på vej"; text = `${r0(t.kcal)} af ${g.kcal} kcal · ${r0(t.p)} g protein · ${d.water} ml vand.`; }
   el.innerHTML = `<span class="e">${e}</span><div><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
@@ -841,35 +857,14 @@ function renderStats(){
       <div>${[["p","#5ee0c1","Protein"],["c","#ffd166","Kulhydrat"],["f","#b38cff","Fedt"]].map(([k, col, nm]) => `<div style="margin:8px 0"><span class="dot" style="background:${col}"></span>${nm} <b>${r0(sm[k] / tot * 100)}%</b></div>`).join("")}</div></div>`;
   }
 
-  /* weight */
-  const ws = S.weights.slice().sort((a, b) => a.d.localeCompare(b.d)).slice(-30);
-  if (ws.length < 2) $("#wChart").innerHTML = `<div class="empty">${ws.length ? "Vej dig igen for at se en kurve · senest " + ws[0].kg + " kg" : "Ingen vejninger endnu"}</div>`;
-  else {
-    const mn = Math.min(...ws.map(w => w.kg)) - 1, mx = Math.max(...ws.map(w => w.kg)) + 1;
-    const px = (i) => 20 + i * (W - 30) / (ws.length - 1), py = (kg) => 10 + (mx - kg) / (mx - mn) * (H - 40);
-    const path = ws.map((w, i) => (i ? "L" : "M") + px(i) + " " + py(w.kg)).join(" ");
-    const diff = (ws.at(-1).kg - ws[0].kg).toFixed(1);
-    $("#wChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(94,224,193,.35)"/><stop offset="1" stop-color="rgba(94,224,193,0)"/></linearGradient></defs>
-      <path d="${path} L${px(ws.length-1)} ${H-20} L${px(0)} ${H-20} Z" fill="url(#wg)"/><path d="${path}" fill="none" stroke="#5ee0c1" stroke-width="2.5" stroke-linejoin="round"/>
-      ${ws.map((w, i) => `<circle cx="${px(i)}" cy="${py(w.kg)}" r="3" fill="#5ee0c1"><title>${w.d}: ${w.kg} kg</title></circle>`).join("")}
-      <text x="${W}" y="${H-4}" fill="#9aa0c3" font-size="11" text-anchor="end">${ws.at(-1).kg} kg (${diff > 0 ? "+" : ""}${diff})</text></svg>`;
-  }
+  renderWeight();
 
   /* top foods */
   const cnt = {};
   keys.forEach(k => S.days[k]?.entries.forEach(e => { const n2 = e.name.toLowerCase(); (cnt[n2] ||= { n:e.name, e:e.emoji, c:0, k:0 }); cnt[n2].c++; cnt[n2].k += e.kcal; }));
   const top = Object.values(cnt).sort((a, b) => b.k - a.k).slice(0, 5);
-  renderWeightGoal(ws); renderBadges(); renderPhotos();
+  renderBadges(); renderPhotos();
   $("#topFoods").innerHTML = top.length ? top.map(t => `<div class="list-day"><span>${esc(t.e)} ${esc(t.n)} <span class="small">× ${t.c}</span></span><b style="color:var(--kcal)">${r0(t.k)} kcal</b></div>`).join("") : `<div class="empty">Ingen data endnu</div>`;
-}
-function renderWeightGoal(ws){
-  const tg = +S.profile.target, el = $("#wGoal");
-  const last = ws.length ? ws.at(-1).kg : +S.profile.w;
-  if (!tg || !last) { el.innerHTML = `<p class="small" style="margin:0">Sæt en målvægt under Profil for at følge din udvikling.</p>`; return; }
-  const start = ws.length ? ws[0].kg : last, left = Math.round((last - tg) * 10) / 10;
-  const span = Math.abs(start - tg) || 1, done = Math.max(0, Math.min(1, 1 - Math.abs(last - tg) / span));
-  el.innerHTML = Math.abs(left) < 0.3 ? `<div class="sum" style="margin:6px 0 0"><span>Målvægt ${tg} kg</span><b>🎉 Nået!</b></div>`
-    : `<div class="row"><span>Mål: ${tg} kg</span><span>${Math.abs(left)} kg ${left > 0 ? "tilbage" : "at tage på"}</span></div><div class="bar"><i style="width:${r0(done*100)}%;background:var(--p)"></i></div>`;
 }
 /* ---------- trophies ---------- */
 function stats(){
@@ -912,16 +907,118 @@ function renderPhotos(){
     : `<div class="empty" style="grid-column:1/-1"><span class="e">📷</span>Dine madbilleder samles her</div>`;
 }
 $("#photos").onclick = (ev) => { const b = ev.target.closest("[data-day]"); if (b) { cur = b.dataset.day; go("home"); } };
-$("#addWeight").onclick = () => {
-  openSheet(`<h2>⚖️ Vej dig</h2><div class="field"><label>Vægt i kg</label><input id="wIn" type="number" inputmode="decimal" step="0.1" value="${S.profile.w}"></div><button class="btn" id="wSave">Gem</button>`);
+/* ---------- weight ---------- */
+const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString("da-DK", { minimumFractionDigits:1, maximumFractionDigits:1 });
+const wsSorted = () => S.weights.slice().sort((a, b) => a.d.localeCompare(b.d));
+const dayNum = (k) => Math.round(new Date(k + "T12:00:00").getTime() / 864e5);
+const fmtD = (k, o={ day:"numeric", month:"short" }) => new Date(k + "T12:00:00").toLocaleDateString("da-DK", o);
+/* kg per week from a least-squares line over the last 28 days */
+function weeklyRate(ws){
+  const end = ws.length ? dayNum(ws.at(-1).d) : 0, pts = ws.filter(w => end - dayNum(w.d) <= 28);
+  if (pts.length < 2 || dayNum(pts.at(-1).d) - dayNum(pts[0].d) < 5) return null;
+  const xs = pts.map(w => dayNum(w.d)), ys = pts.map(w => w.kg), n = xs.length;
+  const mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  const num = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0), den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  return den ? num / den * 7 : null;
+}
+function spark(ws, w, h){
+  if (ws.length < 2) return "";
+  const mn = Math.min(...ws.map(x => x.kg)), mx = Math.max(...ws.map(x => x.kg)), span = (mx - mn) || 1;
+  const pts = ws.map((x, i) => `${(i / (ws.length - 1) * (w - 6) + 3).toFixed(1)},${(h - 4 - (x.kg - mn) / span * (h - 8)).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#5ee0c1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderWeightHome(){
+  const ws = wsSorted(), el = $("#wHome");
+  if (!ws.length) { el.innerHTML = `<div style="flex:1"><b>⚖️ Følg din vægt</b><div class="small">Vej dig en gang om ugen – så tegner jeg din udvikling.</div></div><button class="wb" data-weigh>Vej dig</button>`; return; }
+  const last = ws.at(-1), first = ws[0], diff = last.kg - first.kg;
+  const chg = ws.length > 1 ? `<div class="chg ${diff > 0 ? "up" : "down"}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "•"} ${fmtKg(Math.abs(diff))} kg siden ${fmtD(first.d)}</div>` : `<div class="chg small">Vejet ${fmtD(last.d)}</div>`;
+  el.innerHTML = `<div><div class="big">${fmtKg(last.kg)} <small>kg</small></div>${chg}</div>${spark(ws.slice(-14), 120, 44)}<button class="wb" data-weigh>⚖️</button>`;
+}
+let wRange = 90;
+$("#wRange").onclick = (ev) => { const b = ev.target.closest("[data-w]"); if (!b) return; wRange = +b.dataset.w; $$("#wRange button").forEach(x => x.classList.toggle("on", x === b)); renderWeight(); };
+function renderWeight(){
+  const all = wsSorted(), tg = +S.profile.target || 0;
+  const cut = wRange ? dayNum(dkey(new Date())) - wRange : -Infinity;
+  const ws = all.filter(w => dayNum(w.d) >= cut);
+  const box = $("#wChart");
+  if (!all.length) { box.innerHTML = `<div class="empty"><span class="e">⚖️</span>Ingen vejninger endnu – tryk "+ Vej dig"</div>`; $("#wTiles").innerHTML = $("#wGoal").innerHTML = $("#wHist").innerHTML = ""; return; }
+  /* chart: real dates on x, dots + 7-day average line + goal line */
+  if (ws.length >= 2) {
+    const W = 340, H = 180, L = 30, R = 8, T = 10, B = 22;
+    const x0 = dayNum(ws[0].d), x1 = Math.max(x0 + 1, dayNum(ws.at(-1).d));
+    const vals = ws.map(w => w.kg).concat(tg ? [tg] : []);
+    let mn = Math.min(...vals), mx = Math.max(...vals); const pad = Math.max(0.5, (mx - mn) * 0.12); mn -= pad; mx += pad;
+    const X = (k) => L + (dayNum(k) - x0) / (x1 - x0) * (W - L - R), Y = (kg) => T + (mx - kg) / (mx - mn) * (H - T - B);
+    const avg = ws.map(w => { const n = dayNum(w.d), win = all.filter(v => n - dayNum(v.d) >= 0 && n - dayNum(v.d) < 7); return { d:w.d, kg:win.reduce((a, v) => a + v.kg, 0) / win.length }; });
+    const line = avg.map((a, i) => (i ? "L" : "M") + X(a.d).toFixed(1) + " " + Y(a.kg).toFixed(1)).join(" ");
+    const ticks = [mn + pad, (mn + mx) / 2, mx - pad].map(v => `<text x="${L - 6}" y="${Y(v) + 3}" fill="#9aa0c3" font-size="9" text-anchor="end">${Math.round(v)}</text><line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/>`).join("");
+    const xl = [ws[0].d, ws.at(-1).d].map((k, i) => `<text x="${X(k)}" y="${H - 6}" fill="#9aa0c3" font-size="9" text-anchor="${i ? "end" : "start"}">${fmtD(k)}</text>`).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${ticks}
+      ${tg && tg > mn && tg < mx ? `<line x1="${L}" x2="${W - R}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="#ffd166" stroke-dasharray="5 4" opacity=".8"/><text x="${W - R}" y="${Y(tg) - 4}" fill="#ffd166" font-size="9" text-anchor="end">mål ${fmtKg(tg)}</text>` : ""}
+      <path d="${line} L${X(avg.at(-1).d)} ${H - B} L${X(avg[0].d)} ${H - B} Z" fill="rgba(94,224,193,.10)"/>
+      <path d="${line}" fill="none" stroke="#5ee0c1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${ws.map(w => `<circle cx="${X(w.d)}" cy="${Y(w.kg)}" r="3.2" fill="#0b0d1a" stroke="#5ee0c1" stroke-width="1.6"><title>${fmtD(w.d)}: ${fmtKg(w.kg)} kg</title></circle>`).join("")}${xl}</svg>
+      <p class="small" style="margin:4px 2px 0">Prikker = vejninger · linje = 7-dages gennemsnit (udjævner væske-udsving)</p>`;
+  } else box.innerHTML = `<div class="empty">${ws.length ? "Én vejning i perioden – vej dig igen for at se kurven" : "Ingen vejninger i perioden"}</div>`;
+
+  /* tiles */
+  const first = all[0], last = all.at(-1), rate = weeklyRate(all);
+  const tot = last.kg - first.kg;
+  $("#wTiles").innerHTML = `<div><span>Start</span><b>${fmtKg(first.kg)}</b></div><div><span>Nu</span><b>${fmtKg(last.kg)}</b></div>
+    <div><span>Ændring</span><b class="${tot > 0 ? "up" : "down"}">${tot > 0 ? "+" : ""}${fmtKg(tot)}</b></div>
+    <div><span>Tempo/uge</span><b>${rate == null ? "–" : (rate > 0 ? "+" : "") + fmtKg(rate)}</b></div>`;
+
+  /* goal */
+  const el = $("#wGoal");
+  if (!tg) el.innerHTML = `<p class="small" style="margin:0">Sæt en målvægt under Profil for at følge din vej dertil.</p>`;
+  else {
+    const left = last.kg - tg, span = Math.abs(first.kg - tg) || 1, done = Math.max(0, Math.min(1, 1 - Math.abs(left) / span));
+    let eta = "";
+    if (rate && Math.sign(rate) === -Math.sign(left) && Math.abs(rate) >= 0.05 && Math.abs(rate) <= 1.5) {
+      const weeks = Math.abs(left / rate), d = new Date(); d.setDate(d.getDate() + Math.round(weeks * 7));
+      eta = `<p class="small" style="margin:8px 0 0">Med dit nuværende tempo er du der omkring <b style="color:var(--txt)">${d.toLocaleDateString("da-DK", { day:"numeric", month:"long", year:"numeric" })}</b>.</p>`;
+    }
+    el.innerHTML = Math.abs(left) < 0.3 ? `<div class="sum" style="margin:6px 0 0"><span>Målvægt ${fmtKg(tg)} kg</span><b>🎉 Nået!</b></div>`
+      : `<div class="row"><span>Mål: ${fmtKg(tg)} kg</span><span>${fmtKg(Math.abs(left))} kg ${left > 0 ? "tilbage" : "at tage på"} · ${r0(done * 100)}%</span></div><div class="bar"><i style="width:${r0(done * 100)}%;background:var(--p)"></i></div>${eta}`;
+  }
+
+  /* history */
+  const rev = all.slice().reverse(), showAll = $("#wHist").dataset.all === "1";
+  $("#wHist").innerHTML = `<h3 style="margin:0 0 4px;font-size:15px">Historik</h3>` + rev.slice(0, showAll ? 999 : 6).map((w, i) => {
+    const prev = rev[i + 1], dl = prev ? w.kg - prev.kg : 0;
+    return `<div class="list-day"><span>${fmtD(w.d, { weekday:"short", day:"numeric", month:"short" })}</span><span><b>${fmtKg(w.kg)} kg</b> ${prev ? `<span class="small ${dl > 0 ? "up" : "down"}">${dl > 0 ? "+" : ""}${fmtKg(dl)}</span>` : ""}<button data-wdel="${w.d}" aria-label="Slet vejning">✕</button></span></div>`;
+  }).join("") + (rev.length > 6 ? `<button class="add" id="wMore" style="margin-top:8px">${showAll ? "Vis færre" : "Vis alle " + rev.length}</button>` : "");
+}
+$("#wHist").onclick = (ev) => {
+  if (ev.target.id === "wMore") { $("#wHist").dataset.all = $("#wHist").dataset.all === "1" ? "0" : "1"; return renderWeight(); }
+  const b = ev.target.closest("[data-wdel]"); if (!b) return;
+  const w = S.weights.find(x => x.d === b.dataset.wdel); if (!w) return;
+  S.weights = S.weights.filter(x => x !== w); syncProfileWeight(); save(); renderWeight();
+  toast("Vejning slettet", { label:"Fortryd", fn:() => { S.weights.push(w); syncProfileWeight(); save(); renderWeight(); } });
+};
+function syncProfileWeight(){ const l = wsSorted().at(-1); if (l) S.profile.w = l.kg; }
+function weighSheet(){
+  const last = wsSorted().at(-1), start = last ? last.kg : S.profile.w || 80, today = dkey(new Date());
+  openSheet(`<h2>⚖️ Vej dig</h2>
+    <div class="step"><button data-st="-0.1">−</button><input id="wIn" type="number" inputmode="decimal" step="0.1" value="${(Math.round(start * 10) / 10).toFixed(1)}"><button data-st="0.1">+</button></div>
+    <div class="field"><label>Dato</label><input id="wDate" type="date" value="${today}" max="${today}"></div>
+    <button class="btn" id="wSave">Gem vejning</button>
+    <p class="small" style="margin:10px 2px 0">Tip: vej dig samme tidspunkt, fx om morgenen før morgenmad – så bliver kurven mest retvisende.</p>`);
+  $("#sheetBody").querySelector(".step").onclick = (ev) => { const b = ev.target.closest("[data-st]"); if (!b) return; const i = $("#wIn"); i.value = (Math.round((parseFloat(String(i.value).replace(",", ".")) + +b.dataset.st) * 10) / 10).toFixed(1); buzz(8); };
   $("#wSave").onclick = () => {
     const kg = Math.round(parseFloat(String($("#wIn").value).replace(",", ".")) * 10) / 10;
     if (!(kg > 20 && kg < 400)) return toast("Ugyldig vægt");
-    const d = dkey(new Date());
-    S.weights = S.weights.filter(w => w.d !== d); S.weights.push({ d, kg }); S.profile.w = kg;
-    save(); closeSheet(); renderStats(); toast("Vægt gemt"); checkBadges();
+    const d = $("#wDate").value && $("#wDate").value <= today ? $("#wDate").value : today;
+    const prev = wsSorted().filter(w => w.d < d).at(-1);
+    S.weights = S.weights.filter(w => w.d !== d); S.weights.push({ d, kg }); syncProfileWeight();
+    save(); closeSheet(); renderWeightHome(); if ($("#v-stats").classList.contains("on")) renderStats();
+    const dl = prev ? kg - prev.kg : 0;
+    toast("⚖️ " + fmtKg(kg) + " kg gemt" + (prev && Math.abs(dl) >= 0.1 ? ` (${dl > 0 ? "+" : ""}${fmtKg(dl)})` : ""));
+    checkBadges();
   };
-};
+}
+$("#addWeight").onclick = weighSheet;
+document.addEventListener("click", (ev) => { if (ev.target.closest("[data-weigh]")) weighSheet(); });
 
 /* ---------- profile ---------- */
 function renderProfile(){
@@ -942,7 +1039,7 @@ const updRec = () => $("#recK").textContent = recommended(formProfile()).toLocal
 $("#goalSeg").onclick = (ev) => { const b = ev.target.closest("[data-g]"); if (!b) return; $$("#goalSeg button").forEach(x => x.classList.toggle("on", x === b)); updRec(); };
 $("#saveProfile").onclick = () => {
   const before = S.profile.w; S.profile = formProfile();
-  if (S.profile.w && S.profile.w !== before) { const d = dkey(new Date()); S.weights = S.weights.filter(w => w.d !== d); S.weights.push({ d, kg:S.profile.w }); }
+  if (S.profile.w && S.profile.w !== before) { const d = dkey(new Date()); S.weights = S.weights.filter(w => w.d !== d); S.weights.push({ d, kg:Math.round(S.profile.w * 10) / 10 }); }
   save(); toast("✅ Profil gemt"); renderHome();
 };
 $("#exportBtn").onclick = () => {
