@@ -1,7 +1,7 @@
 /* MadBasen service worker: installable + offline.
    The page itself is always fetched fresh from the network (bypassing the 10-minute
    GitHub Pages browser cache); the cached copy is only used when offline. */
-const CACHE = "madbasen-v12";
+const CACHE = "madbasen-v13";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

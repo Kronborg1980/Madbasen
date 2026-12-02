@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MadBasen" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">#0b0d1a</item>
+        <item name="android:statusBarColor">#0b0d1a</item>
+        <item name="android:navigationBarColor">#0b0d1a</item>
+        <item name="android:colorAccent">#ff7a59</item>
+    </style>
+</resources>

@@ -283,6 +283,17 @@ svg.fig{display:block;width:100%;height:auto}
 .plDone{text-align:center;max-width:420px;width:100%;margin:auto 0}.plDone .e{font-size:72px;display:block}.plDone h2{font-size:28px;margin:8px 0 4px}
 .cal button.tr{box-shadow:inset 0 0 0 2px #9d8cff}
 .tgl{display:flex;align-items:center;gap:10px;padding:10px 4px;font-size:14px}.tgl input{width:22px;height:22px;accent-color:var(--kcal);flex:none}
+#watch{padding:16px;margin-bottom:14px}
+#watch .wh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#watch .wh b{font-size:16px}#watch .wh button{font-size:12px;color:var(--mut);padding:4px 8px;border-radius:9px;background:var(--glass2)}
+.wt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wt>div{padding:12px;border-radius:16px;background:var(--glass);position:relative;overflow:hidden}
+.wt span{display:block;font-size:12px;color:var(--mut)}.wt b{font-size:22px;font-weight:800}.wt small{font-size:12px;color:var(--mut);font-weight:500}
+.wt .mini{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden;display:flex}.wt .mini i{display:block;height:100%}
+.ring2{position:absolute;right:10px;top:10px;width:34px;height:34px}
+.wbars{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0 4px}
+.wbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10px;color:var(--mut)}
+.wbars i{width:100%;border-radius:6px 6px 3px 3px;min-height:3px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -331,6 +342,7 @@ svg.fig{display:block;width:100%;height:auto}
       <div class="glasses" id="glasses"></div>
       <div class="wbtns"><button data-w="-250">− 250</button><button data-w="250">+ 250 ml</button><button data-w="500">+ 500 ml</button></div>
     </div>
+    <div class="glass" id="watch" style="display:none"></div>
     <div class="glass" id="tHome" style="display:none"></div>
     <div class="wcard glass" id="wHome"></div>
     <div id="meals"></div>
@@ -441,6 +453,7 @@ svg.fig{display:block;width:100%;height:auto}
         <div class="field"><label>Vandmål (ml)</label><input id="pWater" type="number" inputmode="numeric" step="250"></div>
       </div>
       <div class="field"><label>Målvægt (kg, valgfrit)</label><input id="pTarget" type="number" inputmode="decimal" step="0.1" placeholder="fx 78"></div>
+      <div class="field"><label>Skridtmål pr. dag</label><input id="pSteps" type="number" inputmode="numeric" step="500" placeholder="8000"></div>
       <label class="tgl"><input type="checkbox" id="pEat"> <span>Læg træningskalorier til dagsmålet</span></label>
       <label class="tgl"><input type="checkbox" id="pVoice"> <span>Stemme tæller med under træning 🔊</span></label>
       <button class="btn" id="saveProfile">Gem profil</button>
@@ -451,6 +464,7 @@ svg.fig{display:block;width:100%;height:auto}
       <div id="coachInfo"></div>
       <div class="two" style="margin-top:12px"><button class="btn ghost" id="openCheck">📋 Ugentligt check-in</button><button class="btn" id="openCoach">💬 Spørg coachen</button></div>
     </div>
+    <div class="card glass" id="androidCard" style="display:none"></div>
     <div class="card glass" id="installCard" style="display:none">
       <h3>📲 Installér MadBasen</h3>
       <p class="small" style="margin:0 0 12px">Få appen på hjemmeskærmen – åbner i fuld skærm og virker offline.</p>
@@ -493,8 +507,11 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
-const APP_VERSION = "2026.12.02-1";   /* bump together with version.json on every release */
+const APP_VERSION = "2026.12.02-2";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
+/* Google login inside the Android app needs the Firebase "Web client ID" (Authentication → Google) */
+const GOOGLE_WEB_CLIENT_ID = "";
+const APK_URL = "https://github.com/Kronborg1980/Madbasen/releases/latest/download/MadBasen.apk";
 /* Firebase web config (Project settings → Your apps → Web app). null = cloud sync off */
 const FIREBASE = {
   apiKey: "AIzaSyCbc0RWbaMjasHVPKm-QSWJeXCln9bbw7E",
@@ -545,7 +562,7 @@ function recommended(p=S.profile){
 }
 function goals(){
   const p = S.profile;
-  const kcal = (p.kcal || recommended()) + (p.eatBack ? Math.round(burned(cur)) : 0);
+  const kcal = (p.kcal || recommended()) + (p.eatBack ? Math.round(Math.max(burned(cur), HL.days[cur]?.activeKcal || 0)) : 0);
   const protein = Math.round(Math.max(1.6 * p.w, kcal * 0.25 / 4));
   const fat = Math.round(kcal * 0.30 / 9);
   const carbs = Math.max(0, Math.round((kcal - protein*4 - fat*9) / 4));
@@ -625,7 +642,7 @@ function renderHome(){
   renderTip(g, t, d, cur === today);
   if (!$("#quote").innerHTML) renderQuote();
   renderCheckCard();
-  renderWeightHome(); renderTrainHome();
+  renderWeightHome(); renderTrainHome(); renderWatch();
   renderStreak();
 }
 function itemRow(e){
@@ -714,6 +731,8 @@ $("#streak").onclick = () => { const i = streakInfo();
 
 $("#dateLbl").onclick = () => { const i = $("#datePick"); i.max = dkey(new Date()); i.value = cur; try { i.showPicker(); } catch { i.style.cssText = "position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:5"; i.focus(); } };
 $("#datePick").onchange = (ev) => { const v = ev.target.value; if (v && v <= dkey(new Date())) { cur = v; ev.target.style.cssText = "position:absolute;opacity:0;pointer-events:none;width:1px;height:1px"; renderHome(); } };
+const _rh = () => { if (NATIVE) setTimeout(() => refreshHealth(true), 0); };
+$("#prevDay").addEventListener("click", _rh); $("#nextDay").addEventListener("click", _rh);
 $("#prevDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() - 1); cur = dkey(d); renderHome(); };
 $("#nextDay").onclick = () => { const d = new Date(cur + "T12:00:00"); d.setDate(d.getDate() + 1); cur = dkey(d); renderHome(); };
 $("#glasses").onclick = (ev) => {
@@ -1145,13 +1164,14 @@ function stats(){
     if (d.entries.length) { run = prev && shiftDay(prev, 1) === k ? run + 1 : 1; prev = k; best = Math.max(best, run); }
   });
   const cooked = ks.reduce((a, k) => a + S.days[k].entries.filter(e => e.recipe).length, 0);
-  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length, book:(S.recipes || []).length, cooked, weeks:liveWeeks().length, wo:ks.reduce((a, k) => a + (S.days[k].workouts || []).length, 0), progs:Object.keys(PROGRAMS).filter(id => progDone(id).length >= PROGRAMS[id].days).length };
+  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length, book:(S.recipes || []).length, cooked, weeks:liveWeeks().length, steps10k:Object.values(HL.days).filter(x => (x.steps || 0) >= 10000).length, sleep8:Object.values(HL.days).filter(x => (x.sleepMin || 0) >= 450).length, wo:ks.reduce((a, k) => a + (S.days[k].workouts || []).length, 0), progs:Object.keys(PROGRAMS).filter(id => progDone(id).length >= PROGRAMS[id].days).length };
 }
 const BADGES = [
   ["📸","Første foto", s => s.photo >= 1], ["🔥","3 dage i træk", s => s.best >= 3], ["🔥","7 dage i træk", s => s.best >= 7], ["👑","30 dage i træk", s => s.best >= 30],
   ["💧","Vandmål 5 dage", s => s.water >= 5], ["💪","Proteinmål ramt", s => s.protein >= 1], ["🎯","Ramt mål 10 dage", s => s.hit >= 10], ["⭐","Første favorit", s => s.favs >= 1],
   ["📊","100 registreringer", s => s.entries >= 100], ["⚖️","Vejet 5 gange", s => s.weighs >= 5], ["🏅","Proteinmål 20 dage", s => s.protein >= 20], ["📷","50 madfotos", s => s.photo >= 50],
   ["🤳","Første ugebillede", s => s.weeks >= 1], ["🗓️","12 ugebilleder", s => s.weeks >= 12],
+  ["👟","10.000 skridt på en dag", s => s.steps10k >= 1], ["😴","7½ times søvn", s => s.sleep8 >= 1],
   ["🏃","Første træning", s => s.wo >= 1], ["🏋️","10 træninger", s => s.wo >= 10], ["🎖️","Gennemført program", s => s.progs >= 1],
   ["📖","Første opskrift gemt", s => s.book >= 1], ["👨‍🍳","Lavet 5 opskrifter", s => s.cooked >= 5], ["📚","20 opskrifter i bogen", s => s.book >= 20], ["🥇","Alle andre trofæer", s => BADGES.slice(0, -1).every(b => b[2](s))]
 ];
@@ -1518,8 +1538,8 @@ function openExercise(id){
 /* ---------- the workout player ---------- */
 let PL = null;
 function beep(f=880, ms=120){ try { const C = (beep.c ||= new (window.AudioContext || window.webkitAudioContext)()), o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.18, C.currentTime); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + ms / 1000); o.start(); o.stop(C.currentTime + ms / 1000); } catch {} }
-function say(t){ if (!S.profile.voice || !("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t)); u.lang = "da-DK"; u.rate = 1.05; speechSynthesis.speak(u); } catch {} }
-async function lockScreen(on){ try { if (on && "wakeLock" in navigator) PL && (PL.lock = await navigator.wakeLock.request("screen")); else if (PL?.lock) { PL.lock.release(); PL.lock = null; } } catch {} }
+function say(t){ if (!S.profile.voice) return; if (NATIVE?.speak) { try { NATIVE.speak(String(t)); } catch {} return; } if (!("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t)); u.lang = "da-DK"; u.rate = 1.05; speechSynthesis.speak(u); } catch {} }
+async function lockScreen(on){ if (NATIVE?.keepAwake) { try { NATIVE.keepAwake(!!on); } catch {} if (PL) PL.lock = on ? 1 : null; return; } try { if (on && "wakeLock" in navigator) PL && (PL.lock = await navigator.wakeLock.request("screen")); else if (PL?.lock) { PL.lock.release(); PL.lock = null; } } catch {} }
 document.addEventListener("visibilitychange", () => { if (PL && document.visibilityState === "visible" && !PL.lock) lockScreen(true); });
 function startWorkout(w){
   if (S.profile.voice == null) S.profile.voice = true;
@@ -1620,7 +1640,7 @@ function drawDone(){
     <button class="btn" id="plOk">Færdig</button>${P && !s.progFinished && nextDay(w.prog) >= 0 ? `<p class="small" style="margin-top:10px">Næste gang: dag ${nextDay(w.prog) + 1} af ${P.days}</p>` : ""}</div>`;
   $("#plX").onclick = $("#plOk").onclick = closePlayer;
 }
-function closePlayer(){ lockScreen(false); try { speechSynthesis.cancel(); } catch {} PL = null; $("#player").hidden = true; $("#player").innerHTML = ""; document.body.style.overflow = ""; const v = $(".view.on")?.id.slice(2); if (v === "train") renderTrain(); else if (v === "home") renderHome(); }
+function closePlayer(){ lockScreen(false); try { speechSynthesis.cancel(); } catch {} try { NATIVE?.keepAwake(false); } catch {} PL = null; $("#player").hidden = true; $("#player").innerHTML = ""; document.body.style.overflow = ""; const v = $(".view.on")?.id.slice(2); if (v === "train") renderTrain(); else if (v === "home") renderHome(); }
 function renderTrainHome(){
   const el = $("#tHome"), tw = S.days[cur]?.workouts || [], isToday = cur === dkey(new Date());
   if (tw.length) { el.innerHTML = `<div style="flex:1"><b>💪 Trænet ${isToday ? "i dag" : dayLabel(cur)}</b><div class="small">${tw.map(w => esc(w.name)).join(", ")}</div></div><div style="text-align:right"><b style="font-size:20px">${tw.reduce((a, w) => a + w.min, 0)} min</b><div class="small">${r0(tw.reduce((a, w) => a + w.kcal, 0))} kcal</div></div>`; el.style.display = "flex"; el.onclick = () => go("train"); return; }
@@ -1632,6 +1652,110 @@ function renderTrainHome(){
   $("#thGo").onclick = (e) => { e.stopPropagation(); startWorkout(w); };
   animateFigs(el);
 }
+
+/* ---------- Android app bridge (window.MadBasenNative) ---------- */
+const NATIVE = window.MadBasenNative || null;
+const CBS = {};
+window.__mbCb = (id, data) => { const f = CBS[id]; if (f) { delete CBS[id]; f(data); } };
+function nativeCall(fn, ...args){
+  return new Promise((res, rej) => {
+    const id = "c" + uid(); CBS[id] = res;
+    setTimeout(() => { if (CBS[id]) { delete CBS[id]; rej(new Error("timeout")); } }, 90000);
+    try { NATIVE[fn](id, ...args); } catch (e) { delete CBS[id]; rej(e); }
+  });
+}
+/* Android back button: close what's open instead of leaving the app */
+window.__mbBack = () => {
+  if (PL) { $("#plX")?.click(); return true; }
+  if ($("#sheet").classList.contains("on")) { closeSheet(); return true; }
+  const v = $(".view.on")?.id.slice(2);
+  if (v && v !== "home") { go("home"); return true; }
+  if (cur !== dkey(new Date())) { cur = dkey(new Date()); renderHome(); return true; }
+  return false;
+};
+window.__mbResume = () => { if (NATIVE) refreshHealth(); };
+
+/* ---------- watch data from Health Connect (Galaxy Watch → Samsung Health → Health Connect) ---------- */
+const HKEY = "madbasen.health";
+let HL = { days:{}, state:"", at:0 }; try { HL = Object.assign(HL, JSON.parse(localStorage.getItem(HKEY)) || {}); } catch {}
+const saveHL = () => { try { localStorage.setItem(HKEY, JSON.stringify({ days:HL.days, state:HL.state, at:HL.at })); } catch {} };
+const fmtSleep = (m) => Math.floor(m / 60) + "t " + String(Math.round(m % 60)).padStart(2, "0") + "m";
+const stepGoal = () => S.profile.stepGoal || 8000;
+let hBusy = false;
+async function refreshHealth(force){
+  if (!NATIVE || hBusy || (!force && Date.now() - HL.at < 60000 && HL.days[cur])) return;
+  if (NATIVE.healthStatus() !== 3) { HL.state = "unavailable"; renderWatch(); return; }
+  hBusy = true;
+  try {
+    const g = await nativeCall("healthGranted");
+    if (!g.any) { HL.state = "nogrant"; renderWatch(); return; }
+    HL.state = "ok";
+    const d = await nativeCall("healthDay", cur);
+    if (!d.error) { HL.days[cur] = Object.assign(HL.days[cur] || {}, d); HL.at = Date.now(); }
+    if (!HL.weekAt || Date.now() - HL.weekAt > 30 * 60000) {
+      const w = await nativeCall("healthDays", 14);
+      (w.days || []).forEach(x => { HL.days[x.date] = x.date === cur ? Object.assign({}, HL.days[x.date], x, d.error ? {} : d) : Object.assign(HL.days[x.date] || {}, x); });
+      HL.weekAt = Date.now();
+    }
+    saveHL(); renderWatch(); checkBadges();
+    if (S.profile.eatBack) renderHomeNumbersOnly();
+  } catch (e) { console.warn(e); } finally { hBusy = false; }
+}
+function renderHomeNumbersOnly(){ const v = $(".view.on")?.id; if (v === "v-home" && !$("#sheet").classList.contains("on")) renderHome(); }
+async function connectHealth(){
+  if (NATIVE.healthStatus() !== 3) { toast("Health Connect skal installeres eller opdateres"); NATIVE.openHealthConnect(); return; }
+  const r = await nativeCall("healthRequest");
+  if (r.error) return toast("Kunne ikke åbne Health Connect");
+  if (r.granted?.length) { toast("⌚ Forbundet! Henter dine data…"); HL.state = "ok"; refreshHealth(true); }
+  else toast("Ingen adgang givet – du kan altid prøve igen");
+}
+function renderWatch(){
+  const el = $("#watch");
+  if (!NATIVE) { el.style.display = "none"; return; }
+  el.style.display = "";
+  if (HL.state === "unavailable") { el.innerHTML = `<div class="wh"><b>⌚ Dit ur</b></div><p class="small" style="margin:0 0 12px">Health Connect mangler eller skal opdateres på telefonen.</p><button class="btn" id="wConn">Installér Health Connect</button>`; $("#wConn").onclick = () => NATIVE.openHealthConnect(); return; }
+  if (HL.state !== "ok") { el.innerHTML = `<div class="wh"><b>⌚ Forbind dit Galaxy Watch</b></div><p class="small" style="margin:0 0 12px;line-height:1.5">Se skridt, puls, søvn og aktive kalorier fra dit ur direkte i MadBasen. Data læses fra Health Connect og bliver på din telefon.</p><button class="btn" id="wConn">⌚ Forbind via Health Connect</button>`; $("#wConn").onclick = connectHealth; return; }
+  const d = HL.days[cur] || {}, sg = stepGoal(), sp = Math.min(1, (d.steps || 0) / sg), C = 2 * Math.PI * 14;
+  const none = d.steps == null && !d.sleepMin && !d.hrRest && !d.hrAvg && !d.activeKcal;
+  const st = d.deep != null ? [["deep","#5b4bd6"],["rem","#b38cff"],["light","#4cc9f0"],["awake","#ffd166"]] : [];
+  const stTot = st.reduce((a, [k]) => a + (d[k] || 0), 0) || 1;
+  el.innerHTML = `<div class="wh"><b>⌚ Fra dit ur ${cur === dkey(new Date()) ? "i dag" : dayLabel(cur)}</b><button id="wMore">Uge ›</button></div>
+    ${none ? `<p class="small" style="margin:0 0 10px;line-height:1.5">Ingen data endnu. Tjek at <b style="color:var(--txt)">Samsung Health → Indstillinger → Health Connect</b> er slået til, så uret deler data.</p><button class="btn ghost" id="wSam" style="margin-bottom:10px">Åbn Samsung Health</button>` : ""}
+    <div class="wt">
+      <div><span>👟 Skridt</span><b>${d.steps != null ? d.steps.toLocaleString("da-DK") : "–"}</b><small> / ${sg.toLocaleString("da-DK")}</small>
+        <svg class="ring2" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="${sp >= 1 ? "#7ef29d" : "#5ee0c1"}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - sp)}" transform="rotate(-90 17 17)"/></svg>
+        ${d.km ? `<small style="display:block">${String(d.km).replace(".", ",")} km</small>` : ""}</div>
+      <div><span>🔥 Aktive kalorier</span><b>${d.activeKcal ?? "–"}</b><small> kcal</small>${d.totalKcal ? `<small style="display:block">${d.totalKcal.toLocaleString("da-DK")} kcal i alt</small>` : ""}</div>
+      <div><span>❤️ Puls</span><b>${d.hrRest ?? d.hrAvg ?? "–"}</b><small> ${d.hrRest ? "hvile" : "gns."}</small>${d.hrMin ? `<small style="display:block">${d.hrMin}–${d.hrMax} bpm</small>` : ""}</div>
+      <div><span>😴 Søvn i nat</span><b>${d.sleepMin ? fmtSleep(d.sleepMin) : "–"}</b>${d.sleepStart ? `<small style="display:block">${d.sleepStart} – ${d.sleepEnd}</small>` : ""}
+        ${st.length ? `<div class="mini">${st.map(([k, c]) => `<i style="width:${(d[k] || 0) / stTot * 100}%;background:${c}" title="${k}"></i>`).join("")}</div>` : ""}</div>
+    </div>
+    ${(d.exercise || []).length ? `<p class="small" style="margin:10px 2px 0">🏃 ${d.exercise.map(x => esc(x.title || exType(x.type)) + " · " + x.min + " min").join("  ·  ")}</p>` : ""}`;
+  $("#wMore").onclick = openWatchWeek;
+  const sm = $("#wSam"); if (sm) sm.onclick = () => NATIVE.openSamsungHealth();
+}
+const exType = (t) => ({ 79:"Gåtur", 56:"Løb", 8:"Cykling", 74:"Svømning", 70:"Styrketræning", 36:"HIIT", 83:"Yoga" }[t] || "Træning");
+function openWatchWeek(){
+  const keys = Array.from({ length:7 }, (_, i) => shiftDay(dkey(new Date()), i - 6)), ds = keys.map(k => HL.days[k] || {});
+  const ms = Math.max(stepGoal(), ...ds.map(d => d.steps || 0)), ml = Math.max(480, ...ds.map(d => d.sleepMin || 0));
+  const bars = (f, max, col, lbl) => `<div class="wbars">${ds.map((d, i) => `<div><span>${f(d) ? lbl(d) : ""}</span><i style="height:${(f(d) || 0) / max * 80}%;background:${col}"></i>${fmtD(keys[i], { weekday:"short" }).slice(0, 2)}</div>`).join("")}</div>`;
+  const avg = (f) => { const v = ds.map(f).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+  openSheet(`<h2>⌚ Din uge fra uret</h2>
+    <h3 style="margin:6px 0 0;font-size:15px">👟 Skridt <span class="small">· gns. ${r0(avg(d => d.steps)).toLocaleString("da-DK")}</span></h3>${bars(d => d.steps, ms, "linear-gradient(#5ee0c1,#4cc9f0)", d => (d.steps / 1000).toFixed(1).replace(".", ",") + "k")}
+    <h3 style="margin:14px 0 0;font-size:15px">😴 Søvn <span class="small">· gns. ${avg(d => d.sleepMin) ? fmtSleep(avg(d => d.sleepMin)) : "–"}</span></h3>${bars(d => d.sleepMin, ml, "linear-gradient(#b38cff,#5b4bd6)", d => (d.sleepMin / 60).toFixed(1).replace(".", ","))}
+    <h3 style="margin:14px 0 0;font-size:15px">❤️ Hvilepuls <span class="small">· gns. ${avg(d => d.hrRest) ? r0(avg(d => d.hrRest)) : "–"}</span></h3>${bars(d => d.hrRest, Math.max(90, ...ds.map(d => d.hrRest || 0)), "linear-gradient(#ff7a59,#ff5fa2)", d => d.hrRest)}
+    <div class="two" style="margin-top:14px"><button class="btn ghost" id="wHC">Health Connect</button><button class="btn" id="wRef">🔄 Opdatér</button></div>`);
+  $("#wHC").onclick = () => NATIVE.openHealthConnect();
+  $("#wRef").onclick = async () => { HL.weekAt = 0; await refreshHealth(true); openWatchWeek(); };
+}
+function renderAndroidCard(){
+  const el = $("#androidCard"), isAndroid = /Android/i.test(navigator.userAgent);
+  if (NATIVE) { el.style.display = ""; el.innerHTML = `<h3>📱 MadBasen-appen</h3><p class="small" style="margin:0 0 12px">App-version ${esc(NATIVE.version?.() || "")} · indholdet opdaterer sig selv.</p><div class="two"><button class="btn ghost" id="anHC">⌚ Health Connect</button><a class="btn ghost" href="${APK_URL}" style="text-align:center;text-decoration:none;color:var(--txt)">⬇️ Ny app-fil</a></div>`; $("#anHC").onclick = () => NATIVE.openHealthConnect(); return; }
+  if (!isAndroid) { el.style.display = "none"; return; }
+  el.style.display = "";
+  el.innerHTML = `<h3>📱 Hent Android-appen</h3><p class="small" style="margin:0 0 12px;line-height:1.5">Med appen får MadBasen skridt, puls og søvn fra dit Galaxy Watch via Health Connect.</p><a class="btn" href="${APK_URL}" style="display:block;text-align:center;text-decoration:none;color:var(--txt)">⬇️ Download MadBasen.apk</a><p class="small" style="margin:10px 2px 0">Telefonen spørger én gang, om du vil tillade installation fra browseren.</p>`;
+}
+if (NATIVE) { setTimeout(() => refreshHealth(true), 800); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshHealth(); }); }
 
 /* ---------- daily quote (own Danish lines) ---------- */
 const QUOTES = [
@@ -1843,6 +1967,8 @@ function renderReport(){
     <p class="small" style="margin:4px 0 0">${grade}${best ? ` · Bedste dag: ${fmtD(best.k, { weekday:"long" })}` : ""}</p>
     <div class="rgrid"><div><span>Dage logget</span><b>${lg.length} / 7</b></div><div><span>Gns. kcal</span><b>${tt.length ? r0(avg("kcal")).toLocaleString("da-DK") : "–"}</b></div>
     <div><span>Gns. protein</span><b>${tt.length ? r0(avg("p")) + " g" : "–"}</b></div><div><span>Vandmål ramt</span><b>${water} dage</b></div>
+    ${(() => { const hd = keys.map(k => HL.days[k]).filter(Boolean), st = hd.filter(x => x.steps != null), sl = hd.filter(x => x.sleepMin);
+      return st.length || sl.length ? `<div><span>Gns. skridt ⌚</span><b>${st.length ? r0(st.reduce((a, x) => a + x.steps, 0) / st.length).toLocaleString("da-DK") : "–"}</b></div><div><span>Gns. søvn ⌚</span><b>${sl.length ? fmtSleep(sl.reduce((a, x) => a + x.sleepMin, 0) / sl.length) : "–"}</b></div>` : ""; })()}
     <div><span>Vægt</span><b class="${wd > 0 ? "up" : "down"}">${wd == null ? "–" : (wd > 0 ? "+" : "") + fmtKg(wd) + " kg"}</b></div><div><span>Streak</span><b>🔥 ${streakInfo().s}</b></div></div>`;
 }
 
@@ -1900,6 +2026,7 @@ function coachContext(){
     `I dag (kl. ${new Date().getHours()}): ${r0(t.kcal)} kcal, protein ${r0(t.p)} g, kulhydrat ${r0(t.c)} g, fedt ${r0(t.f)} g, vand ${d.water} ml. Spist: ${eaten || "intet endnu"}.`,
     last7.length ? `Seneste 7 dage: gns. ${r0(last7.reduce((x, y) => x + y) / last7.length)} kcal over ${last7.length} loggede dage.` : "",
     a.ok ? `Beregnet reelt forbrug: ${a.tdee} kcal/dag, vægttrend ${fmtKg(a.weekly)} kg/uge.` : "",
+    HL.days[dkey(new Date())] ? `Fra uret i dag: ${[HL.days[dkey(new Date())].steps != null ? HL.days[dkey(new Date())].steps + " skridt" : "", HL.days[dkey(new Date())].activeKcal ? HL.days[dkey(new Date())].activeKcal + " aktive kcal" : "", HL.days[dkey(new Date())].sleepMin ? "søvn i nat " + fmtSleep(HL.days[dkey(new Date())].sleepMin) : "", HL.days[dkey(new Date())].hrRest ? "hvilepuls " + HL.days[dkey(new Date())].hrRest : ""].filter(Boolean).join(", ")}.` : "",
     (d.workouts || []).length ? `Træning i dag: ${d.workouts.map(w => w.name + " (" + w.min + " min, " + w.kcal + " kcal)").join(", ")}.` : "Ingen træning i dag endnu.",
     `Streak: ${streakInfo().s} dage.`].filter(Boolean).join("\n");
 }
@@ -2094,6 +2221,7 @@ document.addEventListener("click", (ev) => { if (ev.target.closest("[data-weigh]
 /* ---------- profile ---------- */
 function renderProfile(){
   $("#appVer").textContent = APP_VERSION;
+  $("#pSteps").value = S.profile.stepGoal || ""; renderAndroidCard();
   $("#pEat").checked = !!S.profile.eatBack; $("#pVoice").checked = S.profile.voice !== false;
   renderCoachInfo();
   const p = S.profile;
@@ -2106,7 +2234,7 @@ function formProfile(){
   return { ...S.profile, name:$("#pName").value.trim(), sex:$("#pSex").value, age:+$("#pAge").value || 35, h:+$("#pH").value || 175,
     w:parseFloat(String($("#pW").value).replace(",", ".")) || 75, act:+$("#pAct").value, goal:$("#goalSeg .on")?.dataset.g || "keep",
     kcal:+$("#pK").value || null, water:+$("#pWater").value || 2000, api:$("#pApi").value.trim(),
-    target:parseFloat(String($("#pTarget").value).replace(",", ".")) || null, eatBack:$("#pEat").checked, voice:$("#pVoice").checked };
+    target:parseFloat(String($("#pTarget").value).replace(",", ".")) || null, eatBack:$("#pEat").checked, voice:$("#pVoice").checked, stepGoal:+$("#pSteps").value || null };
 }
 const updRec = () => $("#recK").textContent = recommended(formProfile()).toLocaleString("da-DK") + " kcal";
 ["pSex","pAge","pH","pW","pAct"].forEach(id => $("#" + id).addEventListener("input", updRec));
@@ -2117,6 +2245,7 @@ $("#saveProfile").onclick = () => {
   save(); toast("✅ Profil gemt"); renderHome();
 };
 $("#exportBtn").onclick = () => {
+  if (NATIVE?.saveFile) return NATIVE.saveFile("madbasen-" + dkey(new Date()) + ".json", JSON.stringify(S, null, 1));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type:"application/json" }));
   a.download = "madbasen-" + dkey(new Date()) + ".json"; a.click();
@@ -2264,6 +2393,16 @@ const Sync = (() => {
   }
   async function signIn(){
     if (!fb) return toast("Sky-synk indlæses… prøv igen om lidt");
+    if (NATIVE) {                 /* Google blocks its login page inside apps → native account picker */
+      if (!GOOGLE_WEB_CLIENT_ID) return toast("Login i appen er ikke sat helt op endnu");
+      try {
+        const r = await nativeCall("googleSignIn", GOOGLE_WEB_CLIENT_ID);
+        if (!r.idToken) { if (!/cancel/i.test(r.error || "")) toast("Login fejlede: " + (r.error || "ukendt")); return; }
+        await fb.auth().signInWithCredential(fb.auth.GoogleAuthProvider.credential(r.idToken));
+        toast("✅ Logget ind – dine data synkroniseres");
+      } catch (e) { toast("Login fejlede: " + (e.code || e.message)); }
+      return;
+    }
     const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:"select_account" });
     try { await fb.auth().signInWithPopup(p); toast("✅ Logget ind – dine data synkroniseres"); }
     catch (e) {
