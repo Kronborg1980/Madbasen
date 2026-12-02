@@ -308,6 +308,13 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Throwable) { replyError(cb, e) }
             }
         }
+        /** Android share sheet (Messenger, SMS, mail …) */
+        @JavascriptInterface fun share(text: String) {
+            runOnUiThread {
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "MadBasen").putExtra(Intent.EXTRA_TEXT, text)
+                startActivity(Intent.createChooser(i, "Del MadBasen"))
+            }
+        }
         /** save a text file (data export) to Downloads */
         @JavascriptInterface fun saveFile(name: String, content: String) {
             runOnUiThread {

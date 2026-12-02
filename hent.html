@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d1a">
+<title>Hent MadBasen</title>
+<meta property="og:title" content="MadBasen – tag et billede af din mad">
+<meta property="og:description" content="AI-kalorietæller, træning med animationer, opskrifter og dit Galaxy Watch samlet ét sted.">
+<meta property="og:image" content="https://kronborg1980.github.io/Madbasen/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d1a;--txt:#f3f4ff;--mut:#9aa0c3;--line:rgba(255,255,255,.12);--a:#ff7a59;--b:#b38cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 Outfit,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 15% 10%,rgba(255,122,89,.35),transparent 70%),radial-gradient(35% 30% at 90% 20%,rgba(179,140,255,.3),transparent 70%),radial-gradient(45% 40% at 70% 95%,rgba(94,224,193,.22),transparent 70%);filter:blur(20px)}
+main{max-width:520px;margin:0 auto;padding:36px 20px 48px;text-align:center}
+.icon{width:104px;height:104px;border-radius:26px;box-shadow:0 14px 40px rgba(255,122,89,.35)}
+h1{font-size:40px;margin:14px 0 4px;letter-spacing:-.5px}h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);margin:0 0 22px}
+.btn{display:block;padding:16px;border-radius:18px;font-weight:600;font-size:17px;text-decoration:none;color:var(--txt);background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 28px rgba(255,122,89,.3);margin-bottom:10px}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none}
+.card{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:18px;text-align:left;backdrop-filter:blur(14px)}
+.card h2{font-size:18px;margin:0 0 10px}
+ol{margin:0;padding-left:22px}li{margin:6px 0}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.feat div{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px;font-size:14px}
+#qr{display:flex;justify-content:center;margin:12px 0 4px}#qr img,#qr canvas{background:#fff;padding:10px;border-radius:14px}
+.small{font-size:13px;color:var(--mut)}
+button.share{width:100%;font:inherit;cursor:pointer;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="MadBasen-ikon">
+  <h1>Mad<span>Basen</span></h1>
+  <p class="lead">Tag et billede af din mad – AI'en regner kalorierne ud.</p>
+
+  <div id="android">
+    <a class="btn" href="https://github.com/Kronborg1980/Madbasen/releases/latest/download/MadBasen.apk">⬇️ Hent Android-appen</a>
+    <p class="small" style="margin:0 0 10px">Gratis · ca. 12 MB · virker med Galaxy Watch via Health Connect</p>
+  </div>
+  <a class="btn ghost" href="./">🌐 Brug den i browseren (iPhone & computer)</a>
+  <button class="btn ghost share" id="share">📤 Del med en ven</button>
+
+  <div class="card">
+    <h2>📲 Sådan installerer du på Android</h2>
+    <ol>
+      <li>Tryk <b>Hent Android-appen</b> og åbn filen, når den er hentet.</li>
+      <li>Telefonen spørger, om browseren må installere apps: tryk <b>Indstillinger → Tillad</b>.</li>
+      <li>Tryk <b>Installer</b>. Kommer Google Play Protect, vælg <b>Installer alligevel</b> (appen ligger bare ikke i Play Butik).</li>
+      <li>Åbn MadBasen og udfyld din profil – så er du i gang! 🎉</li>
+    </ol>
+    <p class="small" style="margin:10px 0 0">Hænger Play Protect på "Scanner…": Play Butik → profilbillede → Play Protect → ⚙️ → slå scanning fra, installér, og slå den til igen.</p>
+  </div>
+
+  <div class="card">
+    <h2>✨ Det kan MadBasen</h2>
+    <div class="feat">
+      <div>📸 Foto → kalorier</div><div>🧾 Scan deklarationer</div>
+      <div>🏋️ Træning med animationer</div><div>🍳 Opskrifter fra køleskabet</div>
+      <div>⌚ Skridt, puls & søvn</div><div>🤖 AI-coach</div>
+      <div>🤳 Før/efter-billeder</div><div>☁️ Sky-synk med Google</div>
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>📷 Scan for at hente</h2>
+    <div id="qr"></div>
+    <p class="small" style="margin:6px 0 0">Vis koden til en ven – de scanner den med kameraet.</p>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+  const url = "https://kronborg1980.github.io/Madbasen/hent.html";
+  try { new QRCode(document.getElementById("qr"), { text:url, width:180, height:180, colorDark:"#0b0d1a", colorLight:"#ffffff" }); } catch { document.getElementById("qr").textContent = url; }
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById("android").style.display = "none";
+  const btn = document.getElementById("share");
+  btn.onclick = async () => {
+    const data = { title:"MadBasen", text:"Prøv MadBasen – tag et billede af din mad, så regner AI'en kalorierne ud 📸🍽️", url };
+    if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+    try { await navigator.clipboard.writeText(data.text + " " + url); btn.textContent = "✅ Link kopieret"; } catch { prompt("Kopiér linket:", url); }
+  };
+}
+</script>
+</body>
+</html>

@@ -510,7 +510,7 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
-const APP_VERSION = "2026.12.02-6";   /* bump together with version.json on every release */
+const APP_VERSION = "2026.12.02-7";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Google login inside the Android app needs the Firebase "Web client ID" (Authentication → Google) */
 const GOOGLE_WEB_CLIENT_ID = "1013755048721-7d583p7johqh6ffivbvq65iehteup3ff.apps.googleusercontent.com";
@@ -1768,12 +1768,22 @@ function openWatchWeek(){
   $("#wHC").onclick = () => NATIVE.openHealthConnect();
   $("#wRef").onclick = async () => { HL.weekAt = 0; await refreshHealth(true); openWatchWeek(); };
 }
+const SHARE_URL = "https://kronborg1980.github.io/Madbasen/hent.html";
+async function shareApp(){
+  const text = "Prøv MadBasen – tag et billede af din mad, så regner AI'en kalorierne ud 📸🍽️";
+  if (NATIVE?.share) { try { NATIVE.share(text + "\n" + SHARE_URL); return; } catch {} }
+  if (navigator.share) { try { await navigator.share({ title:"MadBasen", text, url:SHARE_URL }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text + " " + SHARE_URL); toast("📋 Link kopieret – send det til en ven"); } catch { toast(SHARE_URL); }
+}
 function renderAndroidCard(){
   const el = $("#androidCard"), isAndroid = /Android/i.test(navigator.userAgent);
-  if (NATIVE) { el.style.display = ""; el.innerHTML = `<h3>📱 MadBasen-appen</h3><p class="small" style="margin:0 0 12px">App-version ${esc(NATIVE.version?.() || "")} · indholdet opdaterer sig selv.</p><div class="two"><button class="btn ghost" id="anHC">⌚ Health Connect</button><a class="btn ghost" href="${APK_URL}" style="text-align:center;text-decoration:none;color:var(--txt)">⬇️ Ny app-fil</a></div>`; $("#anHC").onclick = () => NATIVE.openHealthConnect(); return; }
-  if (!isAndroid) { el.style.display = "none"; return; }
   el.style.display = "";
-  el.innerHTML = `<h3>📱 Hent Android-appen</h3><p class="small" style="margin:0 0 12px;line-height:1.5">Med appen får MadBasen skridt, puls og søvn fra dit Galaxy Watch via Health Connect.</p><a class="btn" href="${APK_URL}" style="display:block;text-align:center;text-decoration:none;color:var(--txt)">⬇️ Download MadBasen.apk</a><p class="small" style="margin:10px 2px 0">Telefonen spørger én gang, om du vil tillade installation fra browseren.</p>`;
+  const shareBtn = `<button class="btn" id="anShare" style="margin-top:10px">📤 Del MadBasen med en ven</button>`;
+  if (NATIVE) el.innerHTML = `<h3>📱 MadBasen-appen</h3><p class="small" style="margin:0 0 12px">App-version ${esc(NATIVE.version?.() || "")} · indholdet opdaterer sig selv.</p><div class="two"><button class="btn ghost" id="anHC">⌚ Health Connect</button><a class="btn ghost" href="${APK_URL}" style="text-align:center;text-decoration:none;color:var(--txt)">⬇️ Ny app-fil</a></div>${shareBtn}`;
+  else if (isAndroid) el.innerHTML = `<h3>📱 Hent Android-appen</h3><p class="small" style="margin:0 0 12px;line-height:1.5">Med appen får MadBasen skridt, puls og søvn fra dit Galaxy Watch via Health Connect.</p><a class="btn" href="${APK_URL}" style="display:block;text-align:center;text-decoration:none;color:var(--txt)">⬇️ Download MadBasen.apk</a><p class="small" style="margin:10px 2px 0">Telefonen spørger én gang, om du vil tillade installation fra browseren.</p>${shareBtn.replace('class="btn"', 'class="btn ghost"')}`;
+  else el.innerHTML = `<h3>📤 Del MadBasen</h3><p class="small" style="margin:0">Send et link til en ven – siden viser, hvordan de kommer i gang.</p>${shareBtn}`;
+  $("#anShare").onclick = shareApp;
+  const hc = $("#anHC"); if (hc) hc.onclick = () => NATIVE.openHealthConnect();
 }
 if (NATIVE) { setTimeout(() => refreshHealth(true), 800); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshHealth(); }); }
 
