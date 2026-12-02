@@ -463,6 +463,7 @@ svg.fig{display:block;width:100%;height:auto}
       <div class="field" style="margin-top:12px"><label>AI-server (Cloudflare Worker URL)</label><input id="pApi" placeholder="https://madbasen-ai.….workers.dev"></div>
       <button class="btn ghost" id="testApi">Test forbindelse</button>
       <p class="small" id="apiStatus" style="margin:8px 4px 0"></p>
+      <p class="small" style="margin:10px 4px 0;opacity:.7">Version <span id="appVer"></span> · <button id="updNow" style="text-decoration:underline;color:var(--mut);padding:0;font-size:12px">tjek for opdatering</button></p>
     </div>
   </section>
 </div>
@@ -492,6 +493,7 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
+const APP_VERSION = "2026.12.02-1";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Firebase web config (Project settings → Your apps → Web app). null = cloud sync off */
 const FIREBASE = {
@@ -2091,6 +2093,7 @@ document.addEventListener("click", (ev) => { if (ev.target.closest("[data-weigh]
 
 /* ---------- profile ---------- */
 function renderProfile(){
+  $("#appVer").textContent = APP_VERSION;
   $("#pEat").checked = !!S.profile.eatBack; $("#pVoice").checked = S.profile.voice !== false;
   renderCoachInfo();
   const p = S.profile;
@@ -2128,6 +2131,7 @@ $("#importFile").onchange = async (ev) => {
   $("#iNo").onclick = closeSheet;
   $("#iYes").onclick = () => { S = Object.assign(load(), j); save(); closeSheet(); renderAll(); toast("Importeret"); };
 };
+$("#updNow").onclick = async () => { lastUpd = 0; toast("🔄 Tjekker…"); await checkUpdate(); if (!updPending) toast("✅ Du har den nyeste version"); };
 $("#testApi").onclick = async () => {
   const u = ($("#pApi").value.trim() || DEFAULT_API).replace(/\/+$/, "");
   $("#apiStatus").textContent = "Tester…";
@@ -2314,7 +2318,31 @@ document.addEventListener("visibilitychange", () => {
   const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats();
 });
 /* PWA: offline + install, and the home-screen "Foto" shortcut */
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+/* silent updates: on open and whenever the app comes back to the foreground, ask the server
+   for version.json. If it differs from the running build, fetch the new files and reload
+   quietly – but never in the middle of a workout or while a sheet is open. */
+let swReg = null, updPending = false, lastUpd = 0;
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache:"none" }).then(r => { swReg = r; }).catch(() => {});
+async function checkUpdate(){
+  if (location.protocol !== "https:" || !navigator.onLine || Date.now() - lastUpd < 20000) return;
+  lastUpd = Date.now();
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" });
+    const v = (await r.json()).v;
+    if (v && v !== APP_VERSION) { updPending = true; try { await swReg?.update(); } catch {} applyUpdate(); }
+  } catch {}
+}
+function applyUpdate(){
+  if (!updPending) return;
+  const busy = PL || $("#sheet").classList.contains("on") || document.activeElement?.matches?.("input,textarea");
+  if (busy) return setTimeout(applyUpdate, 3000);
+  try { sessionStorage.setItem("madbasen.updated", "1"); } catch {}
+  location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+addEventListener("online", checkUpdate);
+setTimeout(checkUpdate, 1500);
+try { if (sessionStorage.getItem("madbasen.updated")) { sessionStorage.removeItem("madbasen.updated"); setTimeout(() => toast("✨ MadBasen er opdateret"), 900); } } catch {}
 if (new URLSearchParams(location.search).get("log") === "photo") { history.replaceState(null, "", location.pathname); setTimeout(() => openLogMenu(), 300); }
 if (!localStorage.getItem(KEY)) { save(); setTimeout(() => { go("profile"); toast("👋 Velkommen! Udfyld din profil, så beregner jeg dit dagsmål"); }, 400); }
 })();
