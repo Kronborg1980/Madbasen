@@ -294,6 +294,8 @@ svg.fig{display:block;width:100%;height:auto}
 .wbars{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0 4px}
 .wbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10px;color:var(--mut)}
 .wbars i{width:100%;border-radius:6px 6px 3px 3px;min-height:3px}
+#ptr{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));z-index:70;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:rgba(30,32,58,.95);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;transform:translateY(-70px);opacity:0;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#ptr.go{transition:transform .25s,opacity .25s}#ptr.spin span{animation:spin .8s linear infinite}#ptr span{display:inline-block}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -494,6 +496,7 @@ svg.fig{display:block;width:100%;height:auto}
 <div class="sheet" id="sheet"><div class="grab" id="grab"></div><button class="sx" id="sheetX" aria-label="Luk">✕</button><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 <div id="player" hidden></div>
+<div id="ptr" aria-hidden="true"><span>↻</span></div>
 <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
 <input type="file" id="galInput" accept="image/*" hidden>
 <input type="file" id="labelCam" accept="image/*" capture="environment" hidden>
@@ -507,7 +510,7 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
-const APP_VERSION = "2026.12.02-3";   /* bump together with version.json on every release */
+const APP_VERSION = "2026.12.02-4";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Google login inside the Android app needs the Firebase "Web client ID" (Authentication → Google) */
 const GOOGLE_WEB_CLIENT_ID = "1013755048721-7d583p7johqh6ffivbvq65iehteup3ff.apps.googleusercontent.com";
@@ -2441,6 +2444,35 @@ function renderAll(){ renderHome(); renderProfile(); }
 /* first run → profile */
 renderAll();
 Sync.init();
+/* pull down to refresh: new version → reload, otherwise refresh watch data, sync and screen */
+(() => {
+  const el = $("#ptr"), ic = el.firstElementChild; let y0 = null, dy = 0, busy = false;
+  const blocked = () => PL || $("#sheet").classList.contains("on") || scrollY > 0;
+  addEventListener("touchstart", (e) => { if (busy || blocked() || e.touches.length > 1) return; y0 = e.touches[0].clientY; dy = 0; el.classList.remove("go"); }, { passive:true });
+  addEventListener("touchmove", (e) => {
+    if (y0 == null) return;
+    if (scrollY > 0) { y0 = null; return; }
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    const p = Math.min(1, dy / 90);
+    el.style.opacity = p; el.style.transform = `translateY(${Math.min(dy * .55, 70) - 10}px)`; ic.style.transform = `rotate(${dy * 3}deg)`;
+    if (dy > 90 && !el.dataset.buzz) { el.dataset.buzz = 1; buzz(10); }
+  }, { passive:true });
+  addEventListener("touchend", async () => {
+    if (y0 == null) return; y0 = null; delete el.dataset.buzz; el.classList.add("go");
+    if (dy < 90) { el.style.opacity = 0; el.style.transform = "translateY(-70px)"; return; }
+    busy = true; el.classList.add("spin"); el.style.transform = "translateY(50px)";
+    try {
+      lastUpd = 0; await checkUpdate();
+      if (updPending) return;              /* checkUpdate reloads into the new version */
+      if (location.protocol !== "https:") { location.reload(); return; }
+      await Promise.all([NATIVE ? refreshHealth(true) : null, Sync.queue && Sync.queue()]);
+      const v = $(".view.on")?.id.slice(2); go(v || "home");
+      toast("✅ Opdateret – du har nyeste version");
+    } finally {
+      setTimeout(() => { el.classList.remove("spin"); el.style.opacity = 0; el.style.transform = "translateY(-70px)"; busy = false; }, 400);
+    }
+  });
+})();
 let installEvt = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#installCard").style.display = ""; });
 addEventListener("appinstalled", () => { $("#installCard").style.display = "none"; toast("📲 MadBasen er installeret!"); });
