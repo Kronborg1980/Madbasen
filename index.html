@@ -510,7 +510,7 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
-const APP_VERSION = "2026.12.02-4";   /* bump together with version.json on every release */
+const APP_VERSION = "2026.12.02-5";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Google login inside the Android app needs the Firebase "Web client ID" (Authentication → Google) */
 const GOOGLE_WEB_CLIENT_ID = "1013755048721-7d583p7johqh6ffivbvq65iehteup3ff.apps.googleusercontent.com";
@@ -1722,7 +1722,7 @@ function renderWatch(){
   const none = d.steps == null && !d.sleepMin && !d.hrRest && !d.hrAvg && !d.activeKcal;
   const st = d.deep != null ? [["deep","#5b4bd6"],["rem","#b38cff"],["light","#4cc9f0"],["awake","#ffd166"]] : [];
   const stTot = st.reduce((a, [k]) => a + (d[k] || 0), 0) || 1;
-  el.innerHTML = `<div class="wh"><b>⌚ Fra dit ur ${cur === dkey(new Date()) ? "i dag" : dayLabel(cur)}</b><button id="wMore">Uge ›</button></div>
+  el.innerHTML = `<div class="wh"><div><b>⌚ Fra dit ur ${cur === dkey(new Date()) ? "i dag" : dayLabel(cur)}</b>${HL.at && cur === dkey(new Date()) ? `<div class="small" style="margin-top:2px">hentet kl. ${new Date(HL.at).toLocaleTimeString("da-DK", { hour:"2-digit", minute:"2-digit" })} · træk ned for at opdatere</div>` : ""}</div><button id="wMore">Uge ›</button></div>
     ${none ? `<p class="small" style="margin:0 0 10px;line-height:1.5">Ingen data endnu. Tjek at <b style="color:var(--txt)">Samsung Health → Indstillinger → Health Connect</b> er slået til, så uret deler data.</p><button class="btn ghost" id="wSam" style="margin-bottom:10px">Åbn Samsung Health</button>` : ""}
     <div class="wt">
       <div><span>👟 Skridt</span><b>${d.steps != null ? d.steps.toLocaleString("da-DK") : "–"}</b><small> / ${sg.toLocaleString("da-DK")}</small>
