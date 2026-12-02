@@ -1,6 +1,6 @@
 /* MadBasen service worker: makes the app installable and work offline.
    Only GET requests from this site are cached; AI and barcode calls always go to the network. */
-const CACHE = "madbasen-v10";
+const CACHE = "madbasen-v11";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

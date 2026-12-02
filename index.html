@@ -246,6 +246,43 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
 .rgrid div{padding:10px 12px;border-radius:14px;background:var(--glass)}.rgrid span{display:block;font-size:11px;color:var(--mut)}.rgrid b{font-size:18px}
 .sx{position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:36px;height:36px;border-radius:50%;background:var(--glass2);border:1px solid var(--line);font-size:15px;z-index:2}
 .grab{cursor:grab;padding:6px 0;background-clip:content-box}
+svg.fig{display:block;width:100%;height:auto}
+.trh{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+.trh small{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--mut)}.trh h2{margin:4px 0;font-size:22px}.trh p{margin:0;color:var(--mut);font-size:14px}
+.trh svg.fig{background:rgba(255,255,255,.04);border-radius:18px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.1)}.dots i.on{background:var(--ok)}.dots i.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--kcal)}
+.trcard{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.trcard .re{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,rgba(255,122,89,.25),rgba(179,140,255,.25));display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.trcard b{display:block;font-size:16px}.trcard p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.qcard{flex:none;width:150px;scroll-snap-align:start;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.qcard svg.fig{background:rgba(255,255,255,.04);border-radius:14px;margin-bottom:4px}.qcard b{font-size:14px}
+.lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lcard{padding:6px 6px 10px;border-radius:16px;background:var(--glass);border:1px solid var(--line);text-align:center}
+.lcard b{display:block;font-size:12px;margin-top:2px;line-height:1.2}.lcard span{font-size:10px;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dayb{aspect-ratio:1;border-radius:14px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.dayb b{font-size:16px}.dayb span{font-size:9px;color:var(--mut)}.dayb.done{background:rgba(126,242,157,.2);border-color:rgba(126,242,157,.5)}.dayb.next{border-color:var(--kcal);box-shadow:0 0 0 1px var(--kcal)}
+.plist{display:flex;flex-direction:column;gap:6px}.pitem{display:flex;align-items:center;gap:12px;padding:6px 10px 6px 6px;border-radius:14px;background:var(--glass)}
+.pitem svg.fig{width:56px;flex:none;background:rgba(255,255,255,.04);border-radius:10px}.pitem .amt{color:var(--kcal);white-space:nowrap}.pitem span{display:block}
+.exbig svg.fig{max-width:320px;margin:0 auto;background:rgba(255,255,255,.04);border-radius:20px}
+#tHome{align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;cursor:pointer}#tHome svg.fig{width:58px;flex:none;background:rgba(255,255,255,.04);border-radius:12px}
+#player{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 70% at 50% 0%,#1d1a3a,#0b0d1a 70%);display:flex;flex-direction:column;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 18px calc(18px + var(--safe-b));overflow-y:auto}
+#player[hidden]{display:none}
+.plTop{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}.plTop button{width:42px;height:42px;border-radius:50%;background:var(--glass2);font-size:16px;flex:none}
+.segs{flex:1;display:flex;gap:4px}.segs i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.segs i.on{background:var(--ok)}.segs i.cur{background:linear-gradient(90deg,var(--kcal),var(--f))}
+.plLbl{margin-top:auto;padding-top:14px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut)}
+.plStage{width:min(84vw,360px);max-height:42vh;display:flex;align-items:flex-end;justify-content:center;margin:10px 0 0;transition:opacity .3s}.plStage svg.fig{max-height:42vh;width:100%}.plStage.dim{opacity:.6}
+.plName{margin:4px 0 0;font-size:26px;text-align:center}.plMus{margin:2px 0 0;color:var(--mut);font-size:14px;text-align:center}
+.plBig{font-size:clamp(56px,16vw,84px);font-weight:800;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--kcal),var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.plBig small{font-size:.4em;color:var(--mut);-webkit-text-fill-color:var(--mut)}
+.plSub{color:var(--mut);font-size:14px;margin-top:4px}
+.plCtl{display:flex;gap:12px;margin-top:18px;width:100%;max-width:420px}.plCtl button{flex:1;height:58px;border-radius:18px;background:var(--glass2);border:1px solid var(--line);font-size:20px;font-weight:600}
+.plCtl button.main{flex:2;font-size:17px;background:linear-gradient(135deg,var(--kcal),var(--f));border:0}
+.plHow{width:100%;max-width:420px;margin:16px 0 auto;color:var(--mut);font-size:14px}.plHow summary{cursor:pointer;text-align:center}.plHow ol{line-height:1.5}
+.plDone{text-align:center;max-width:420px;width:100%;margin:auto 0}.plDone .e{font-size:72px;display:block}.plDone h2{font-size:28px;margin:8px 0 4px}
+.cal button.tr{box-shadow:inset 0 0 0 2px #9d8cff}
+.tgl{display:flex;align-items:center;gap:10px;padding:10px 4px;font-size:14px}.tgl input{width:22px;height:22px;accent-color:var(--kcal);flex:none}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 </style>
 </head>
@@ -253,7 +290,7 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
 <div class="app">
   <header>
     <div class="brand">Mad<span>Basen</span></div>
-    <div style="display:flex;align-items:center;gap:8px"><div class="streak glass" id="streak">🔥 0</div><button class="streak glass" id="cloudBtn" aria-label="Sky-synk" style="padding:8px 10px">☁️<span class="sync" id="syncDot"></span></button></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="streak glass" id="streak">🔥 0</div><button class="streak glass" id="cloudBtn" aria-label="Profil og sky-synk" style="padding:8px 10px">👤<span class="sync" id="syncDot"></span></button></div>
   </header>
 
   <!-- HOME -->
@@ -294,6 +331,7 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
       <div class="glasses" id="glasses"></div>
       <div class="wbtns"><button data-w="-250">− 250</button><button data-w="250">+ 250 ml</button><button data-w="500">+ 500 ml</button></div>
     </div>
+    <div class="glass" id="tHome" style="display:none"></div>
     <div class="wcard glass" id="wHome"></div>
     <div id="meals"></div>
   </section>
@@ -363,6 +401,15 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
     </div>
   </section>
 
+  <!-- TRAINING -->
+  <section class="view" id="v-train">
+    <div class="hdr2"><h2>Træning</h2><span class="small">Ingen udstyr · kun dig</span></div>
+    <div class="card glass" id="trHero"></div>
+    <div class="hdr2"><h2 style="font-size:18px">Programmer</h2></div><div id="trProgs"></div>
+    <div class="hdr2" style="margin-top:6px"><h2 style="font-size:18px">Hurtige træninger</h2></div><div class="hscroll" id="trQuick"></div>
+    <div class="hdr2" style="margin-top:14px"><h2 style="font-size:18px">Øvelser</h2><span class="small">tryk for at se hvordan</span></div><div class="lib" id="trLib"></div>
+  </section>
+
   <!-- PROFILE -->
   <section class="view" id="v-profile">
     <div class="hdr2"><h2>Profil & mål</h2></div>
@@ -394,6 +441,8 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
         <div class="field"><label>Vandmål (ml)</label><input id="pWater" type="number" inputmode="numeric" step="250"></div>
       </div>
       <div class="field"><label>Målvægt (kg, valgfrit)</label><input id="pTarget" type="number" inputmode="decimal" step="0.1" placeholder="fx 78"></div>
+      <label class="tgl"><input type="checkbox" id="pEat"> <span>Læg træningskalorier til dagsmålet</span></label>
+      <label class="tgl"><input type="checkbox" id="pVoice"> <span>Stemme tæller med under træning 🔊</span></label>
       <button class="btn" id="saveProfile">Gem profil</button>
       <p class="small" style="margin:12px 4px 0">Beregnet med Mifflin-St Jeor. Tallene er vejledende – AI'ens kalorier er skøn, så ret gerne gram til, før du gemmer.</p>
     </div>
@@ -423,12 +472,13 @@ a.btn{text-align:center;text-decoration:none;color:var(--txt)}
   <button data-v="stats"><span class="i">📈</span>Fremskridt</button>
   <button class="fab" id="fab" aria-label="Log mad">📸</button>
   <button data-v="favs"><span class="i">🍳</span>Køkken</button>
-  <button data-v="profile"><span class="i">👤</span>Profil</button>
+  <button data-v="train"><span class="i">🏋️</span>Træning</button>
 </nav>
 
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet"><div class="grab" id="grab"></div><button class="sx" id="sheetX" aria-label="Luk">✕</button><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
+<div id="player" hidden></div>
 <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
 <input type="file" id="galInput" accept="image/*" hidden>
 <input type="file" id="labelCam" accept="image/*" capture="environment" hidden>
@@ -493,7 +543,7 @@ function recommended(p=S.profile){
 }
 function goals(){
   const p = S.profile;
-  const kcal = p.kcal || recommended();
+  const kcal = (p.kcal || recommended()) + (p.eatBack ? Math.round(burned(cur)) : 0);
   const protein = Math.round(Math.max(1.6 * p.w, kcal * 0.25 / 4));
   const fat = Math.round(kcal * 0.30 / 9);
   const carbs = Math.max(0, Math.round((kcal - protein*4 - fat*9) / 4));
@@ -573,7 +623,7 @@ function renderHome(){
   renderTip(g, t, d, cur === today);
   if (!$("#quote").innerHTML) renderQuote();
   renderCheckCard();
-  renderWeightHome();
+  renderWeightHome(); renderTrainHome();
   renderStreak();
 }
 function itemRow(e){
@@ -1093,13 +1143,14 @@ function stats(){
     if (d.entries.length) { run = prev && shiftDay(prev, 1) === k ? run + 1 : 1; prev = k; best = Math.max(best, run); }
   });
   const cooked = ks.reduce((a, k) => a + S.days[k].entries.filter(e => e.recipe).length, 0);
-  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length, book:(S.recipes || []).length, cooked, weeks:liveWeeks().length };
+  return { photo, entries, water, protein, hit, best, favs:S.favorites.length, weighs:S.weights.length, book:(S.recipes || []).length, cooked, weeks:liveWeeks().length, wo:ks.reduce((a, k) => a + (S.days[k].workouts || []).length, 0), progs:Object.keys(PROGRAMS).filter(id => progDone(id).length >= PROGRAMS[id].days).length };
 }
 const BADGES = [
   ["📸","Første foto", s => s.photo >= 1], ["🔥","3 dage i træk", s => s.best >= 3], ["🔥","7 dage i træk", s => s.best >= 7], ["👑","30 dage i træk", s => s.best >= 30],
   ["💧","Vandmål 5 dage", s => s.water >= 5], ["💪","Proteinmål ramt", s => s.protein >= 1], ["🎯","Ramt mål 10 dage", s => s.hit >= 10], ["⭐","Første favorit", s => s.favs >= 1],
   ["📊","100 registreringer", s => s.entries >= 100], ["⚖️","Vejet 5 gange", s => s.weighs >= 5], ["🏅","Proteinmål 20 dage", s => s.protein >= 20], ["📷","50 madfotos", s => s.photo >= 50],
   ["🤳","Første ugebillede", s => s.weeks >= 1], ["🗓️","12 ugebilleder", s => s.weeks >= 12],
+  ["🏃","Første træning", s => s.wo >= 1], ["🏋️","10 træninger", s => s.wo >= 10], ["🎖️","Gennemført program", s => s.progs >= 1],
   ["📖","Første opskrift gemt", s => s.book >= 1], ["👨‍🍳","Lavet 5 opskrifter", s => s.cooked >= 5], ["📚","20 opskrifter i bogen", s => s.book >= 20], ["🥇","Alle andre trofæer", s => BADGES.slice(0, -1).every(b => b[2](s))]
 ];
 function renderBadges(){
@@ -1238,6 +1289,346 @@ function openRecipe(r){
     try { await navigator.clipboard.writeText(txt); toast("📋 Indkøbsliste kopieret"); }
     catch { toast("Kunne ikke kopiere – " + miss.map(x => x.name).join(", ")); }
   };
+}
+
+/* ---------- training: figure animation engine + exercise library ----------
+   A stylised figure is drawn from joint points. Every exercise is a loop of poses;
+   the engine eases smoothly between them. All artwork is original. */
+const J = ["h","n","p","eL","hL","eR","hR","kL","fL","kR","fR","tL","tR"];
+const P = (o) => o;
+const shift = (pose, dx, dy, only) => { const r = {}; for (const k in pose) r[k] = (!only || only.includes(k)) ? [pose[k][0] + dx, pose[k][1] + dy] : pose[k].slice(); return r; };
+const merge = (a, b) => ({ ...a, ...b });
+
+/* base poses (viewBox 0 0 200 200, floor at y = 178) */
+const STAND_S = P({ h:[100,36], n:[100,54], p:[100,104], eL:[98,79], hL:[100,103], eR:[102,79], hR:[104,103], kL:[98,140], fL:[98,177], kR:[102,140], fR:[104,177] });
+const STAND_HIPS = merge(STAND_S, { eL:[84,80], hL:[101,101], eR:[86,80], hR:[103,101] });
+const STAND_F = P({ h:[100,36], n:[100,54], p:[100,104], eL:[86,78], hL:[82,102], eR:[114,78], hR:[118,102], kL:[93,140], fL:[91,177], kR:[107,140], fR:[109,177] });
+const JJ_OPEN = P({ h:[100,32], n:[100,50], p:[100,100], eL:[80,34], hL:[70,14], eR:[120,34], hR:[130,14], kL:[85,136], fL:[72,175], kR:[115,136], fR:[128,175] });
+const SQ_UP = merge(STAND_S, { eL:[122,58], hL:[146,60], eR:[124,58], hR:[148,60] });
+const SQ_DOWN = P({ h:[108,70], n:[98,86], p:[76,130], eL:[120,90], hL:[144,92], eR:[122,88], hR:[146,90], kL:[108,140], fL:[100,177], kR:[112,138], fR:[104,177] });
+const PU_UP = P({ h:[170,126], n:[154,134], p:[106,152], eL:[153,156], hL:[152,177], eR:[156,156], hR:[155,177], kL:[72,164], fL:[38,176], kR:[74,164], fR:[40,176], tL:[36,178], tR:[38,178] });
+const PU_DOWN = P({ h:[172,152], n:[156,158], p:[108,166], eL:[134,172], hL:[152,177], eR:[136,170], hR:[155,177], kL:[73,171], fL:[38,176], kR:[75,171], fR:[40,176], tL:[36,178], tR:[38,178] });
+const KP_UP = P({ h:[160,120], n:[146,128], p:[100,152], eL:[146,152], hL:[146,177], eR:[148,152], hR:[148,177], kL:[70,176], fL:[44,160], kR:[72,176], fR:[46,160], tL:[36,154], tR:[38,154] });
+const KP_DOWN = merge(KP_UP, { h:[164,146], n:[150,152], p:[102,164], eL:[130,166], hL:[146,177], eR:[132,165], hR:[148,177] });
+const CR_A = P({ h:[44,166], n:[60,170], p:[110,172], eL:[60,150], hL:[46,160], eR:[62,150], hR:[48,160], kL:[134,142], fL:[156,176], kR:[137,140], fR:[159,176] });
+const CR_B = merge(CR_A, { h:[66,136], n:[76,150], eL:[78,128], hL:[64,134], eR:[80,128], hR:[66,134] });
+const PL_A = P({ h:[170,146], n:[154,152], p:[106,160], eL:[150,176], hL:[176,177], eR:[152,176], hR:[178,177], kL:[72,168], fL:[38,176], kR:[74,168], fR:[40,176], tL:[36,178], tR:[38,178] });
+const PL_B = merge(PL_A, { h:[170,144], n:[154,150], p:[106,157] });
+const MC_1 = merge(PU_UP, { p:[106,146], kR:[132,150], fR:[114,170], tR:[122,174] });
+const MC_2 = merge(PU_UP, { p:[106,146], kL:[130,150], fL:[112,170], tL:[120,174] });
+const LU_DOWN = P({ h:[100,62], n:[100,80], p:[100,128], eL:[86,104], hL:[103,124], eR:[88,104], hR:[105,124], kL:[90,160], fL:[64,172], tL:[56,178], kR:[128,140], fR:[130,177] });
+const GB_A = P({ h:[40,168], n:[56,172], p:[104,174], eL:[78,175], hL:[100,176], eR:[80,175], hR:[102,176], kL:[128,144], fL:[140,176], kR:[131,142], fR:[143,176] });
+const GB_B = merge(GB_A, { p:[100,146], kL:[132,140], kR:[135,138] });
+const HK_1 = merge(STAND_F, { h:[100,33], n:[100,51], p:[100,101], kL:[92,116], fL:[92,150], eR:[116,70], hR:[112,56], eL:[86,80], hL:[82,104] });
+const HK_2 = merge(STAND_F, { h:[100,33], n:[100,51], p:[100,101], kR:[108,116], fR:[108,150], eL:[84,70], hL:[88,56], eR:[114,80], hR:[118,104] });
+const LR_A = P({ h:[38,168], n:[54,172], p:[104,174], eL:[76,176], hL:[98,177], eR:[78,176], hR:[100,177], kL:[139,175], fL:[174,176], kR:[139,174], fR:[174,175], tL:[178,170], tR:[178,169] });
+const LR_M = merge(LR_A, { kL:[129,149], fL:[153,124], kR:[130,148], fR:[154,123], tL:[160,120], tR:[161,119] });
+const LR_B = merge(LR_A, { kL:[108,139], fL:[112,104], kR:[109,138], fR:[113,103], tL:[120,100], tR:[121,99] });
+const SM_A = P({ h:[160,170], n:[146,174], p:[98,176], eL:[168,176], hL:[188,176], eR:[170,175], hR:[190,175], kL:[64,176], fL:[30,176], kR:[64,175], fR:[30,175], tL:[26,170], tR:[26,169] });
+const SM_B = merge(SM_A, { h:[160,158], n:[146,166], eL:[166,156], hL:[184,146], eR:[168,155], hR:[186,145], kL:[64,170], fL:[32,160], kR:[64,169], fR:[32,159], tL:[26,154], tR:[26,153] });
+const WS_A = P({ h:[80,74], n:[78,92], p:[78,140], eL:[92,114], hL:[108,134], eR:[94,114], hR:[110,134], kL:[110,140], fL:[110,177], kR:[113,140], fR:[113,177] });
+const WS_B = merge(WS_A, { h:[80,75], n:[78,93] });
+const CA_B = merge(shift(STAND_HIPS, 0, -9), { tL:[107,178], tR:[113,178] });
+const BU_SQH = P({ h:[118,104], n:[108,116], p:[82,140], eL:[116,140], hL:[120,176], eR:[118,140], hR:[122,176], kL:[108,138], fL:[98,177], kR:[111,136], fR:[100,177] });
+const JUMP = merge(shift(STAND_S, 0, -12), { eL:[114,26], hL:[126,8], eR:[116,26], hR:[128,8] });
+const FL_A = merge(LR_A, { h:[44,160], n:[58,168], kL:[136,162], fL:[168,154], tL:[172,148], kR:[137,168], fR:[171,166], tR:[175,160] });
+const FL_B = merge(FL_A, { kL:[137,168], fL:[171,166], tL:[175,160], kR:[136,162], fR:[168,154], tR:[172,148] });
+const AC = (dy, dx) => merge(STAND_F, { eL:[79 - dx / 2, 54 + dy / 2], hL:[57 - dx, 54 + dy], eR:[121 + dx / 2, 54 + dy / 2], hR:[143 + dx, 54 + dy] });
+const FF_A = P({ h:[132,160], n:[124,146], p:[98,104], eL:[122,160], hL:[116,176], eR:[124,160], hR:[118,176], kL:[99,140], fL:[99,177], kR:[101,140], fR:[101,177] });
+const FF_B = merge(FF_A, { h:[134,164], n:[126,150], eL:[123,163], hL:[118,177], eR:[125,163], hR:[120,177] });
+const CO_A = P({ h:[154,166], n:[140,170], p:[96,176], eL:[128,172], hL:[142,177], eR:[130,171], hR:[144,177], kL:[62,176], fL:[28,176], kR:[62,175], fR:[28,175], tL:[24,170], tR:[24,169] });
+const CO_B = merge(CO_A, { h:[146,128], n:[136,142], eL:[140,160], hL:[142,177], eR:[142,159], hR:[144,177] });
+
+/* the exercise library.  type: reps (count cycles) or time (seconds).  dur = ms per cycle */
+const EX = {
+  jj:      { n:"Sprællemand", v:"f", type:"time", dur:900, met:8, mus:"Hele kroppen · kondition", frames:[STAND_F, JJ_OPEN], steps:["Stå med samlede ben og armene ned langs siden.", "Hop benene ud og sving armene over hovedet.", "Hop tilbage til start – hold et jævnt tempo."] },
+  squat:   { n:"Squat", v:"s", type:"reps", dur:2200, met:5, mus:"Lår · balder", frames:[SQ_UP, SQ_DOWN], steps:["Stå med fødderne i skulderbredde.", "Sæt numsen bagud, som om du sætter dig på en stol – hold ryggen lige.", "Gå ned til lårene er vandrette, og pres op gennem hælene."] },
+  pushup:  { n:"Armstrækning", v:"s", type:"reps", dur:2200, met:8, mus:"Bryst · arme · core", frames:[PU_UP, PU_DOWN], steps:["Hænderne lidt bredere end skuldrene, kroppen i en lige linje.", "Sænk brystet mod gulvet med albuerne skråt bagud.", "Pres dig op igen – spænd maven hele vejen."] },
+  kneepush:{ n:"Armstrækning på knæ", v:"s", type:"reps", dur:2000, met:4, mus:"Bryst · arme", frames:[KP_UP, KP_DOWN], steps:["Som almindelig armstrækning, men med knæene i gulvet.", "Hold en lige linje fra knæ til hoved.", "Perfekt til at bygge styrke op."] },
+  crunch:  { n:"Mavebøjning", v:"s", type:"reps", dur:1900, met:3.8, mus:"Mave", frames:[CR_A, CR_B], steps:["Lig på ryggen med bøjede knæ og hænderne ved ørerne.", "Rul skuldrene op fra gulvet med mavemusklerne.", "Sænk langsomt ned – træk ikke i nakken."] },
+  plank:   { n:"Planke", v:"s", type:"time", dur:3200, met:4, mus:"Core · skuldre", frames:[PL_A, PL_B], steps:["Albuerne under skuldrene, underarmene i gulvet.", "Løft kroppen så den er helt lige fra hoved til hæl.", "Spænd mave og balder – og husk at trække vejret."] },
+  mclimb:  { n:"Bjergbestiger", v:"s", type:"time", dur:800, met:8, mus:"Core · kondition", frames:[MC_1, MC_2], steps:["Start i armstræk-position med strakte arme.", "Træk skiftevis knæene hurtigt op mod brystet.", "Hold hofterne lave og ryggen lige."] },
+  lunge:   { n:"Udfaldsskridt", v:"s", type:"reps", dur:2400, met:5, mus:"Lår · balder · balance", frames:[STAND_HIPS, LU_DOWN], steps:["Tag et langt skridt frem.", "Sænk bagerste knæ mod gulvet – forreste knæ over anklen.", "Pres tilbage og skift ben hver gang."] },
+  bridge:  { n:"Bækkenløft", v:"s", type:"reps", dur:2200, met:3.5, mus:"Balder · baglår · lænd", frames:[GB_A, GB_B], steps:["Lig på ryggen med bøjede knæ og fødderne i gulvet.", "Løft hoften op, til kroppen er lige fra knæ til skuldre.", "Klem numsen sammen i toppen og sænk roligt."] },
+  hknees:  { n:"Høje knæløft", v:"f", type:"time", dur:650, met:8, mus:"Kondition · hoftebøjere", frames:[HK_1, HK_2], steps:["Løb på stedet.", "Løft knæene op til hoftehøjde.", "Brug armene aktivt – hold tempoet højt."] },
+  legraise:{ n:"Benløft", v:"s", type:"reps", dur:2600, met:3.8, mus:"Nedre mave", frames:[LR_A, LR_M, LR_B, LR_M], steps:["Lig på ryggen med strakte ben og armene langs siden.", "Løft benene op til lodret med samlede ben.", "Sænk langsomt – lad ikke lænden slippe gulvet."] },
+  superman:{ n:"Superman", v:"s", type:"reps", dur:2600, met:3.5, mus:"Lænd · balder · skuldre", frames:[SM_A, SM_B], steps:["Lig på maven med strakte arme foran dig.", "Løft arme, bryst og ben fra gulvet samtidig.", "Hold et øjeblik i toppen og sænk roligt."] },
+  wallsit: { n:"Vægsiddning", v:"s", type:"time", dur:3200, met:4, mus:"Lår", wall:true, frames:[WS_A, WS_B], steps:["Stil dig med ryggen mod en væg.", "Glid ned til knæene er i 90 grader.", "Bliv siddende – ryggen helt ind mod væggen."] },
+  calf:    { n:"Tåhævninger", v:"s", type:"reps", dur:1400, met:3, mus:"Lægge", frames:[STAND_HIPS, CA_B], steps:["Stå oprejst med hænderne i siden.", "Gå op på tæerne så højt du kan.", "Sænk langsomt hælene ned igen."] },
+  burpee:  { n:"Burpees", v:"s", type:"reps", dur:3400, met:9, mus:"Hele kroppen · kondition", frames:[STAND_S, BU_SQH, PU_UP, BU_SQH, JUMP], steps:["Gå ned i squat og sæt hænderne i gulvet.", "Hop benene bagud til armstræk-position.", "Hop fødderne frem igen og spring op med armene over hovedet."] },
+  sqjump:  { n:"Squat-hop", v:"s", type:"reps", dur:1700, met:8, mus:"Lår · balder · eksplosivitet", frames:[SQ_DOWN, JUMP], steps:["Gå ned i squat.", "Spring eksplosivt op og stræk armene.", "Land blødt og gå direkte ned i næste squat."] },
+  flutter: { n:"Saksespark", v:"s", type:"time", dur:700, met:4, mus:"Nedre mave", frames:[FL_A, FL_B], steps:["Lig på ryggen, løft hovedet og benene lidt fra gulvet.", "Spark skiftevis benene op og ned i små bevægelser.", "Hold lænden presset mod gulvet."] },
+  arms:    { n:"Armcirkler", v:"f", type:"time", dur:1400, met:2.5, mus:"Skuldre · opvarmning", frames:[AC(-8, 0), AC(0, 6), AC(8, 0), AC(0, -6)], steps:["Stræk armene ud til siden i skulderhøjde.", "Lav små cirkler fremad.", "Skift retning halvvejs."] },
+  fold:    { n:"Fremadbøjning", v:"s", type:"time", dur:4200, met:2.3, mus:"Stræk · baglår · ryg", frames:[FF_A, FF_B], steps:["Stå med let bøjede knæ.", "Bøj langsomt forover og lad armene hænge mod gulvet.", "Træk vejret dybt og slap af i nakken."] },
+  cobra:   { n:"Kobra", v:"s", type:"time", dur:4200, met:2.3, mus:"Stræk · mave · ryg", frames:[CO_A, CO_B], steps:["Lig på maven med hænderne under skuldrene.", "Pres overkroppen op med strakte arme – hofterne bliver i gulvet.", "Kig let op og træk vejret roligt."] }
+};
+
+/* ---------- drawing ---------- */
+const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+function poseAt(ex, ms){
+  const fr = ex.frames, n = fr.length, cyc = ((ms % ex.dur) + ex.dur) % ex.dur / ex.dur * n;
+  const i = Math.floor(cyc), t = ease(cyc - i), a = fr[i], b = fr[(i + 1) % n], out = {};
+  for (const k of J) { const A = a[k] || toe(a, k, ex.v), B = b[k] || toe(b, k, ex.v); if (A && B) out[k] = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; }
+  return out;
+}
+function toe(pose, k, v){
+  if (k === "tL" && pose.fL) return v === "f" ? [pose.fL[0] - 6, pose.fL[1] + 1] : [pose.fL[0] + 9, Math.min(178, pose.fL[1] + 1)];
+  if (k === "tR" && pose.fR) return v === "f" ? [pose.fR[0] + 6, pose.fR[1] + 1] : [pose.fR[0] + 9, Math.min(178, pose.fR[1] + 1)];
+  return null;
+}
+let figId = 0;
+/* crop the empty sky above floor exercises (used in the big player view) */
+function figBox(ex){
+  let y = 200; ex.frames.forEach(f => Object.values(f).forEach(pt => { y = Math.min(y, pt[1]); }));
+  const top = Math.max(0, Math.min(y - 26, 110));
+  return `0 ${top} 200 ${200 - top}`;
+}
+function figSVG(exId, cls=""){
+  const ex = EX[exId], id = "fg" + (++figId);
+  return `<svg class="fig ${cls}" viewBox="${cls.includes("huge") ? figBox(ex) : "0 0 200 200"}" data-ex="${exId}" aria-label="Animation: ${ex.n}" role="img">
+    <defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs>
+    <rect x="0" y="178" width="200" height="22" fill="rgba(255,255,255,.04)"/><line x1="8" x2="192" y1="178.5" y2="178.5" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+    ${ex.wall ? `<rect x="56" y="40" width="10" height="138" rx="2" fill="rgba(255,255,255,.12)"/>` : ""}
+    <ellipse class="sh" cx="100" cy="179" rx="34" ry="3.5" fill="rgba(0,0,0,.35)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline class="lL" stroke="#7c6cf0" stroke-width="9"/><polyline class="aL" stroke="#7c6cf0" stroke-width="8"/>
+      <line class="tor" stroke="url(#${id}g)" stroke-width="12"/>
+      <polyline class="lR" stroke="url(#${id}g)" stroke-width="9.5"/><polyline class="aR" stroke="url(#${id}g)" stroke-width="8.5"/>
+    </g><circle class="hd" r="11.5" fill="url(#${id}g)"/></svg>`;
+}
+function drawFig(svg, pose){
+  const q = (s) => svg.querySelector(s), pts = (...ks) => ks.filter(k => pose[k]).map(k => pose[k][0].toFixed(1) + "," + pose[k][1].toFixed(1)).join(" ");
+  q(".lL").setAttribute("points", pts("p", "kL", "fL", "tL"));
+  q(".aL").setAttribute("points", pts("n", "eL", "hL"));
+  q(".lR").setAttribute("points", pts("p", "kR", "fR", "tR"));
+  q(".aR").setAttribute("points", pts("n", "eR", "hR"));
+  const t = q(".tor"); t.setAttribute("x1", pose.n[0]); t.setAttribute("y1", pose.n[1]); t.setAttribute("x2", pose.p[0]); t.setAttribute("y2", pose.p[1]);
+  const hd = q(".hd"); hd.setAttribute("cx", pose.h[0]); hd.setAttribute("cy", pose.h[1]);
+  q(".sh").setAttribute("cx", pose.p[0]);
+}
+/* one animation loop for every figure on screen */
+const FIGS = new Map(); let figRaf = 0;
+function animateFigs(root){
+  (root || document).querySelectorAll("svg.fig[data-ex]").forEach(s => { if (!FIGS.has(s)) FIGS.set(s, { t0:performance.now(), speed:1, clock:null }); });
+  if (!figRaf) figRaf = requestAnimationFrame(figTick);
+}
+function figTick(now){
+  figRaf = 0;
+  for (const [svg, st] of FIGS) {
+    if (!svg.isConnected) { FIGS.delete(svg); continue; }
+    if (svg.closest("[hidden]") || svg.getClientRects().length === 0) continue;
+    const ms = st.clock ? st.clock() : (now - st.t0) * st.speed;
+    drawFig(svg, poseAt(EX[svg.dataset.ex], ms));
+  }
+  if (FIGS.size) figRaf = requestAnimationFrame(figTick);
+}
+
+/* ---------- training: programs, quick workouts, tab, player ---------- */
+const STRETCH_DAY = [["arms",30],["fold",30],["cobra",30],["bridge",10],["superman",8],["fold",30]];
+const PROGRAMS = {
+  abs7:  { n:"7 dage mave", e:"🔥", days:7, desc:"Stærk og flad mave på en uge", base:[["crunch",12],["legraise",8],["plank",20],["flutter",20],["mclimb",20],["superman",10]] },
+  legs7: { n:"7 dage ben & balder", e:"🍑", days:7, desc:"Stærke ben og en fast numse", base:[["squat",12],["lunge",10],["bridge",12],["calf",15],["wallsit",20],["sqjump",8]] },
+  full14:{ n:"14 dage hele kroppen", e:"💪", days:14, desc:"Styrke, kondition og energi – helt uden udstyr",
+           A:[["jj",30],["squat",12],["kneepush",8],["plank",20],["lunge",10],["mclimb",20]], B:[["hknees",30],["bridge",12],["pushup",6],["crunch",12],["superman",10],["burpee",5]] }
+};
+const QUICK = {
+  morning:{ n:"Morgen-boost", e:"🌅", desc:"Vågn op og få blodet rundt", list:[["jj",30],["arms",30],["squat",12],["hknees",30],["fold",30]], rest:10 },
+  hiit:   { n:"HIIT-svedetur", e:"⚡", desc:"Høj puls – 2 runder", list:[["burpee",6],["mclimb",30],["sqjump",10],["hknees",30],["kneepush",8]], rounds:2, rest:15 },
+  office: { n:"Kontorpause", e:"🪑", desc:"Ryk dig væk fra skærmen", list:[["squat",10],["calf",15],["wallsit",30],["arms",30],["fold",30]], rest:10 },
+  stretch:{ n:"Stræk & slap af", e:"🧘", desc:"Rolig afslutning på dagen", list:STRETCH_DAY.concat([["cobra",30]]), rest:6 },
+  core:   { n:"Core på 7 min", e:"🎯", desc:"Hurtig mave-session", list:[["crunch",15],["plank",30],["legraise",10],["flutter",30],["superman",12]], rest:12 }
+};
+const scaleAmt = (exId, base, d) => { const f = 1 + 0.15 * d, v = base * f; return EX[exId].type === "time" ? Math.round(v / 5) * 5 : Math.round(v); };
+function progWorkout(pid, d){
+  const P = PROGRAMS[pid];
+  let list = P.base || (d % 7 === 6 ? STRETCH_DAY : d % 2 ? P.B : P.A), stretch = !P.base && d % 7 === 6;
+  if (pid === "legs7" && d < 2) list = list.filter(x => x[0] !== "sqjump");
+  if (pid === "full14" && d < 6) list = list.map(x => x[0] === "pushup" ? ["kneepush", 8] : x);
+  return { title:P.n + " · dag " + (d + 1), emoji:P.e, items:list.map(([ex, a]) => ({ ex, amt:stretch ? a : scaleAmt(ex, a, Math.floor(d / (P.days > 7 ? 2 : 1))) })), rest:stretch ? 8 : 15, prog:pid, day:d };
+}
+function quickWorkout(qid){
+  const Q = QUICK[qid], items = [];
+  for (let r = 0; r < (Q.rounds || 1); r++) Q.list.forEach(([ex, amt]) => items.push({ ex, amt }));
+  return { title:Q.n, emoji:Q.e, items, rest:Q.rest || 15, quick:qid };
+}
+const exSec = (it) => EX[it.ex].type === "time" ? it.amt : Math.round(it.amt * EX[it.ex].dur / 1000);
+const wMin = (w) => Math.max(1, Math.round((w.items.reduce((a, it) => a + exSec(it), 0) + w.rest * (w.items.length - 1) + 5) / 60));
+const amtTxt = (it) => EX[it.ex].type === "time" ? it.amt + " sek" : "× " + it.amt;
+const TR = () => (S.train ||= { progs:{}, active:"abs7" });
+const progDone = (pid) => (TR().progs[pid]?.done || []);
+const nextDay = (pid) => { const d = progDone(pid), P = PROGRAMS[pid]; for (let i = 0; i < P.days; i++) if (!d.includes(i)) return i; return -1; };
+const burned = (k) => (S.days[k]?.workouts || []).reduce((a, w) => a + (w.kcal || 0), 0);
+
+function renderTrain(){
+  const pid = TR().active in PROGRAMS ? TR().active : "abs7", nd = nextDay(pid), P = PROGRAMS[pid];
+  const today = (S.days[dkey(new Date())]?.workouts || []);
+  const w = nd >= 0 ? progWorkout(pid, nd) : null;
+  const wk = Array.from({ length:7 }, (_, i) => shiftDay(weekMonday(isoWeek(dkey(new Date()))), i)).flatMap(k => S.days[k]?.workouts || []);
+  $("#trHero").innerHTML = (w ? `<div class="trh">
+      <div class="trtxt"><small>${today.length ? "✅ TRÆNET I DAG · NÆSTE TRÆNING" : "💪 DAGENS TRÆNING"}</small><h2>${esc(P.e + " " + P.n)}</h2>
+      <p>Dag ${nd + 1} af ${P.days} · ${w.items.length} øvelser · ca. ${wMin(w)} min</p>
+      <div class="dots">${Array.from({ length:P.days }, (_, i) => `<i class="${progDone(pid).includes(i) ? "on" : i === nd ? "nx" : ""}"></i>`).join("")}</div></div>
+      ${figSVG(w.items[0].ex, "big")}</div>
+      <button class="btn" id="trStart" style="margin-top:12px">▶ Start dag ${nd + 1}</button>`
+    : `<div class="empty"><span class="e">🏆</span><b style="color:var(--txt)">${esc(P.n)} er gennemført!</b><br>Vælg et nyt program herunder.</div>`) +
+    `<div class="rgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>Denne uge</span><b>${wk.length} træn.</b></div><div><span>Minutter</span><b>${wk.reduce((a, x) => a + x.min, 0)}</b></div><div><span>Forbrændt</span><b>${r0(wk.reduce((a, x) => a + x.kcal, 0))} kcal</b></div></div>`;
+  if (w) $("#trStart").onclick = () => startWorkout(w);
+  $("#trProgs").innerHTML = Object.entries(PROGRAMS).map(([id, p]) => { const d = progDone(id).length;
+    return `<button class="trcard glass" data-prog="${id}"><span class="re">${p.e}</span><div style="min-width:0;flex:1"><b>${esc(p.n)}</b><p>${esc(p.desc)}</p>
+      <div class="bar" style="margin-top:8px"><i style="width:${d / p.days * 100}%;background:var(--p)"></i></div><span class="small">${d} / ${p.days} dage${TR().active === id ? " · aktiv" : ""}</span></div></button>`; }).join("");
+  $("#trQuick").innerHTML = Object.entries(QUICK).map(([id, q]) => { const w2 = quickWorkout(id);
+    return `<button class="qcard glass" data-quick="${id}">${figSVG(q.list[0][0])}<b>${q.e} ${esc(q.n)}</b><span class="small">${wMin(w2)} min · ${esc(q.desc)}</span></button>`; }).join("");
+  $("#trLib").innerHTML = Object.entries(EX).map(([id, e]) => `<button class="lcard" data-exi="${id}">${figSVG(id)}<b>${esc(e.n)}</b><span>${esc(e.mus.split(" · ")[0])}</span></button>`).join("");
+  animateFigs($("#v-train"));
+}
+document.addEventListener("click", (ev) => {
+  const pr = ev.target.closest("[data-prog]"); if (pr) return openProgram(pr.dataset.prog);
+  const q = ev.target.closest("[data-quick]"); if (q) return previewWorkout(quickWorkout(q.dataset.quick));
+  const x = ev.target.closest("[data-exi]"); if (x) return openExercise(x.dataset.exi);
+});
+function openProgram(pid){
+  const P = PROGRAMS[pid], done = progDone(pid), nd = nextDay(pid);
+  openSheet(`<div class="rhead"><span class="re">${P.e}</span><div><h2 style="margin:0">${esc(P.n)}</h2><p class="small" style="margin:4px 0 0">${esc(P.desc)} · bliver lidt hårdere hver dag</p></div></div>
+    <div class="days">${Array.from({ length:P.days }, (_, i) => { const w = progWorkout(pid, i), st = !P.base && i % 7 === 6;
+      return `<button class="dayb ${done.includes(i) ? "done" : i === nd ? "next" : ""}" data-pd="${i}"><b>${done.includes(i) ? "✓" : i + 1}</b><span>${st ? "Stræk" : wMin(w) + " min"}</span></button>`; }).join("")}</div>
+    ${TR().active !== pid ? `<button class="btn" id="pgAct" style="margin-top:14px">Gør til mit program</button>` : `<p class="small" style="margin:14px 2px 0">Dette er dit aktive program. Tryk på en dag for at se øvelserne.</p>`}
+    ${done.length ? `<button class="btn ghost" id="pgReset" style="margin-top:10px">↺ Start forfra</button>` : ""}`);
+  $("#sheetBody").querySelector(".days").onclick = (e) => { const b = e.target.closest("[data-pd]"); if (b) previewWorkout(progWorkout(pid, +b.dataset.pd)); };
+  const a = $("#pgAct"); if (a) a.onclick = () => { TR().active = pid; save(); closeSheet(); renderTrain(); toast(P.e + " " + P.n + " er nu dit program"); };
+  const r = $("#pgReset"); if (r) r.onclick = () => { TR().progs[pid] = { done:[] }; save(); openProgram(pid); renderTrain(); };
+}
+function previewWorkout(w){
+  openSheet(`<h2>${esc(w.emoji + " " + w.title)}</h2><p class="small" style="margin:-6px 0 12px">${w.items.length} øvelser · ca. ${wMin(w)} min · ${w.rest} sek pause imellem</p>
+    <div class="plist">${w.items.map(it => `<div class="pitem">${figSVG(it.ex)}<div style="flex:1;min-width:0"><b>${esc(EX[it.ex].n)}</b><span class="small">${esc(EX[it.ex].mus)}</span></div><b class="amt">${amtTxt(it)}</b></div>`).join("")}</div>
+    <button class="btn" id="pvGo" style="margin-top:12px">▶ Start træning</button>`);
+  animateFigs($("#sheet"));
+  $("#pvGo").onclick = () => { closeSheet(); startWorkout(w); };
+}
+function openExercise(id){
+  const e = EX[id];
+  openSheet(`<div class="exbig">${figSVG(id, "big")}</div><h2 style="margin:8px 0 2px">${esc(e.n)}</h2><p class="small" style="margin:0 0 12px">💪 ${esc(e.mus)}</p>
+    <ol class="rsteps">${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <button class="btn" id="exTry">▶ Prøv ${e.type === "time" ? "30 sekunder" : "10 gentagelser"}</button>`);
+  animateFigs($("#sheet"));
+  $("#exTry").onclick = () => { closeSheet(); startWorkout({ title:e.n, emoji:"💪", items:[{ ex:id, amt:e.type === "time" ? 30 : 10 }], rest:0 }); };
+}
+
+/* ---------- the workout player ---------- */
+let PL = null;
+function beep(f=880, ms=120){ try { const C = (beep.c ||= new (window.AudioContext || window.webkitAudioContext)()), o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(.18, C.currentTime); g.gain.exponentialRampToValueAtTime(.001, C.currentTime + ms / 1000); o.start(); o.stop(C.currentTime + ms / 1000); } catch {} }
+function say(t){ if (!S.profile.voice || !("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t)); u.lang = "da-DK"; u.rate = 1.05; speechSynthesis.speak(u); } catch {} }
+async function lockScreen(on){ try { if (on && "wakeLock" in navigator) PL && (PL.lock = await navigator.wakeLock.request("screen")); else if (PL?.lock) { PL.lock.release(); PL.lock = null; } } catch {} }
+document.addEventListener("visibilitychange", () => { if (PL && document.visibilityState === "visible" && !PL.lock) lockScreen(true); });
+function startWorkout(w){
+  if (S.profile.voice == null) S.profile.voice = true;
+  PL = { w, i:0, phase:"ready", ms:0, last:performance.now(), paused:false, count:-1, active:{}, startT:Date.now(), spoke:{} };
+  $("#player").hidden = false; document.body.style.overflow = "hidden";
+  lockScreen(true); drawPlayer(); requestAnimationFrame(plTick); say("Gør dig klar");
+}
+function plPhaseLen(){ const it = PL.w.items[PL.i]; return PL.phase === "ready" ? 5000 : PL.phase === "rest" ? PL.restLen : EX[it.ex].type === "time" ? it.amt * 1000 : Infinity; }
+function drawPlayer(){
+  const w = PL.w, it = w.items[PL.i], e = EX[it.ex], ph = PL.phase;
+  const seg = w.items.map((_, i) => `<i class="${i < PL.i || (i === PL.i && ph === "rest") ? "on" : i === PL.i && ph === "ex" ? "cur" : ""}"></i>`).join("");
+  if (ph === "done") return drawDone();
+  const showEx = ph === "rest" ? w.items[PL.i + 1] : it, se = EX[showEx.ex];
+  $("#player").innerHTML = `<div class="plTop"><button id="plX" aria-label="Afslut">✕</button><div class="segs">${seg}</div><button id="plV" aria-label="Lyd">${S.profile.voice ? "🔊" : "🔇"}</button></div>
+    <div class="plLbl">${ph === "ready" ? "GØR DIG KLAR" : ph === "rest" ? "PAUSE · NÆSTE ØVELSE" : `ØVELSE ${PL.i + 1} AF ${w.items.length}`}</div>
+    <div class="plStage ${ph === "rest" ? "dim" : ""}">${figSVG(showEx.ex, "huge")}</div>
+    <h2 class="plName">${esc(se.n)}</h2><p class="plMus">${ph === "rest" ? amtTxt(showEx) + " · " : ""}${esc(se.mus)}</p>
+    <div class="plBig" id="plBig"></div><div class="plSub" id="plSub"></div>
+    <div class="plCtl">${ph === "rest" ? `<button id="plAdd">+10 sek</button><button class="main" id="plSkip">Spring over ›</button>`
+      : `<button id="plPrev" aria-label="Forrige">⏮</button><button class="main" id="plPause">${PL.paused ? "▶ Fortsæt" : "⏸ Pause"}</button>${ph === "ex" && e.type === "reps" ? `<button id="plDone" aria-label="Færdig">✓</button>` : `<button id="plNext" aria-label="Næste">⏭</button>`}`}</div>
+    <details class="plHow"><summary>Sådan gør du</summary><ol>${se.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details>`;
+  const svg = $("#player svg.fig");
+  animateFigs($("#player"));
+  if (ph === "ex") FIGS.get(svg).clock = () => PL ? PL.ms : 0;     /* animation and rep counter share one clock */
+  $("#plX").onclick = () => { if (PL.i > 0 || PL.ms > 8000) { PL.paused = true; drawPlayer(); openSheet(`<h2>Afslutte træningen?</h2><p class="small">Du har trænet i ${Math.round(totalActive() / 60) || "under 1"} min.</p><div class="two"><button class="btn ghost" id="qSave">Gem og afslut</button><button class="btn" id="qGo">Fortsæt</button></div><button class="btn ghost" id="qDrop" style="margin-top:10px;color:var(--bad)">Afslut uden at gemme</button>`);
+      $("#qGo").onclick = () => { closeSheet(); PL.paused = false; PL.last = performance.now(); drawPlayer(); }; $("#qSave").onclick = () => { closeSheet(); finish(false); }; $("#qDrop").onclick = () => { closeSheet(); closePlayer(); }; }
+    else closePlayer(); };
+  $("#plV").onclick = () => { S.profile.voice = !S.profile.voice; save(); $("#plV").textContent = S.profile.voice ? "🔊" : "🔇"; };
+  const b = (id, f) => { const el = $("#" + id); if (el) el.onclick = f; };
+  b("plPause", () => { PL.paused = !PL.paused; PL.last = performance.now(); $("#plPause").textContent = PL.paused ? "▶ Fortsæt" : "⏸ Pause"; buzz(); });
+  b("plNext", () => nextPhase(true)); b("plDone", () => nextPhase(true)); b("plSkip", () => nextPhase(true));
+  b("plPrev", () => { if (PL.phase === "ex" && PL.ms > 2500) { PL.ms = 0; PL.count = -1; } else if (PL.i > 0) { PL.i--; PL.phase = "ex"; PL.ms = 0; PL.count = -1; } drawPlayer(); });
+  b("plAdd", () => { PL.restLen += 10000; });
+  updatePlayer();
+}
+function updatePlayer(){
+  const it = PL.w.items[PL.i], e = EX[it.ex], big = $("#plBig"), sub = $("#plSub"); if (!big) return;
+  if (PL.phase === "ex" && e.type === "reps") { big.innerHTML = `${Math.max(0, PL.count)}<small> / ${it.amt}</small>`; sub.textContent = "gentagelser – tæl med!"; }
+  else { const left = Math.max(0, Math.ceil((plPhaseLen() - PL.ms) / 1000)); big.textContent = left >= 60 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : left; sub.textContent = PL.phase === "ex" ? "sekunder tilbage" : PL.phase === "rest" ? "sekunder pause" : "starter om"; }
+}
+function plTick(now){
+  if (!PL) return;
+  const dt = Math.min(200, now - PL.last); PL.last = now;
+  if (!PL.paused && PL.phase !== "done") {
+    PL.ms += dt;
+    const it = PL.w.items[PL.i], e = EX[it.ex];
+    if (PL.phase === "ex") {
+      PL.active[PL.i] = (PL.active[PL.i] || 0) + dt;
+      if (e.type === "reps") {
+        const c = Math.floor(PL.ms / e.dur);
+        if (c !== PL.count) { PL.count = c; if (c > 0) { say(c); beep(660, 60); } updatePlayer(); if (c >= it.amt) { beep(1046, 220); setTimeout(() => PL && PL.phase === "ex" && PL.count >= it.amt && nextPhase(), 500); } }
+      }
+    }
+    const len = plPhaseLen(), left = Math.ceil((len - PL.ms) / 1000);
+    if (len !== Infinity) {
+      const key = PL.phase + PL.i + ":" + left;
+      if (left <= 3 && left > 0 && !PL.spoke[key]) { PL.spoke[key] = 1; beep(PL.phase === "ex" ? 880 : 740); if (PL.phase !== "ex" || e.type === "time") say(left); }
+      if (PL.phase === "ex" && e.type === "time" && left === Math.round(it.amt / 2) && it.amt >= 20 && !PL.spoke[key + "h"]) { PL.spoke[key + "h"] = 1; say("Halvvejs – bliv ved!"); }
+      if (PL.ms >= len) nextPhase();
+      else updatePlayer();
+    }
+  }
+  requestAnimationFrame(plTick);
+}
+function nextPhase(manual){
+  const w = PL.w;
+  if (PL.phase === "ready") { PL.phase = "ex"; say(EX[w.items[0].ex].n); }
+  else if (PL.phase === "ex") {
+    if (PL.i >= w.items.length - 1) return finish(true);
+    if (w.rest > 0) { PL.phase = "rest"; PL.restLen = w.rest * 1000; say("Pause. Næste: " + EX[w.items[PL.i + 1].ex].n); }
+    else { PL.i++; PL.phase = "ex"; }
+  } else if (PL.phase === "rest") { PL.i++; PL.phase = "ex"; say(EX[w.items[PL.i].ex].n); beep(1046, 160); }
+  PL.ms = 0; PL.count = -1; drawPlayer();
+}
+const totalActive = () => Object.values(PL.active).reduce((a, b) => a + b, 0) / 1000;
+function finish(complete){
+  const w = PL.w, kg = wsSorted().at(-1)?.kg || S.profile.w || 75;
+  const kcal = Math.round(w.items.reduce((a, it, i) => a + EX[it.ex].met * kg * ((PL.active[i] || 0) / 3600000), 0) + (complete ? 3 : 0));
+  const min = Math.max(1, Math.round((Date.now() - PL.startT) / 60000));
+  const k = dkey(new Date()), d = day(k);
+  (d.workouts ||= []).push({ id:uid(), name:w.title, emoji:w.emoji, min, kcal, t:Date.now(), ...(w.prog ? { prog:w.prog, pday:w.day } : {}), done:complete });
+  let progFinished = false;
+  if (complete && w.prog) { const pr = (TR().progs[w.prog] ||= { done:[] }); if (!pr.done.includes(w.day)) pr.done.push(w.day); progFinished = pr.done.length >= PROGRAMS[w.prog].days; }
+  save();
+  PL.phase = "done"; PL.sum = { min, kcal, n:w.items.length, complete, progFinished }; lockScreen(false);
+  if (complete) { say(progFinished ? "Wow! Programmet er gennemført!" : "Træning gennemført. Godt gået!"); confetti(); }
+  drawDone(); setTimeout(checkBadges, 2500);
+}
+function drawDone(){
+  const s = PL.sum, w = PL.w, P = w.prog ? PROGRAMS[w.prog] : null;
+  $("#player").innerHTML = `<div class="plTop"><span></span><span></span><button id="plX" aria-label="Luk">✕</button></div>
+    <div class="plDone"><span class="e">${s.progFinished ? "🏆" : s.complete ? "🎉" : "👏"}</span>
+    <h2>${s.progFinished ? esc(P.n) + " gennemført!" : s.complete ? "Træning gennemført!" : "Godt forsøg!"}</h2>
+    <p class="small">${esc(w.title)}</p>
+    <div class="rmeta" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px"><div><b>${s.min}</b><span>minutter</span></div><div><b>${s.kcal}</b><span>kcal forbrændt</span></div><div><b>${s.n}</b><span>øvelser</span></div></div>
+    <p class="small" style="margin:6px 0 18px">"${esc(QUOTES[(Date.now() / 1000 | 0) % QUOTES.length])}"</p>
+    ${S.profile.eatBack ? `<div class="sum"><span>Lagt til dit dagsmål</span><b>+${s.kcal} kcal</b></div>` : ""}
+    <button class="btn" id="plOk">Færdig</button>${P && !s.progFinished && nextDay(w.prog) >= 0 ? `<p class="small" style="margin-top:10px">Næste gang: dag ${nextDay(w.prog) + 1} af ${P.days}</p>` : ""}</div>`;
+  $("#plX").onclick = $("#plOk").onclick = closePlayer;
+}
+function closePlayer(){ lockScreen(false); try { speechSynthesis.cancel(); } catch {} PL = null; $("#player").hidden = true; $("#player").innerHTML = ""; document.body.style.overflow = ""; const v = $(".view.on")?.id.slice(2); if (v === "train") renderTrain(); else if (v === "home") renderHome(); }
+function renderTrainHome(){
+  const el = $("#tHome"), tw = S.days[cur]?.workouts || [], isToday = cur === dkey(new Date());
+  if (tw.length) { el.innerHTML = `<div style="flex:1"><b>💪 Trænet ${isToday ? "i dag" : dayLabel(cur)}</b><div class="small">${tw.map(w => esc(w.name)).join(", ")}</div></div><div style="text-align:right"><b style="font-size:20px">${tw.reduce((a, w) => a + w.min, 0)} min</b><div class="small">${r0(tw.reduce((a, w) => a + w.kcal, 0))} kcal</div></div>`; el.style.display = "flex"; el.onclick = () => go("train"); return; }
+  if (!isToday) { el.style.display = "none"; return; }
+  const pid = TR().active in PROGRAMS ? TR().active : "abs7", nd = nextDay(pid);
+  const w = nd >= 0 ? progWorkout(pid, nd) : quickWorkout("morning");
+  el.style.display = "flex"; el.onclick = null;
+  el.innerHTML = `${figSVG(w.items[0].ex)}<div style="flex:1;min-width:0"><b>${esc(w.emoji + " " + w.title)}</b><div class="small">${w.items.length} øvelser · ca. ${wMin(w)} min</div></div><button class="wb" id="thGo">▶ Start</button>`;
+  $("#thGo").onclick = (e) => { e.stopPropagation(); startWorkout(w); };
+  animateFigs(el);
 }
 
 /* ---------- daily quote (own Danish lines) ---------- */
@@ -1421,13 +1812,14 @@ function renderCal(){
     const k = calM + "-" + String(d).padStart(2, "0"), dd = S.days[k], n = dd?.entries.length || 0, kcal = n ? totals(k).kcal : 0;
     let cls = k > t ? "fut" : "";
     if (n) { logged++; kc += kcal; cls = kcal > g.kcal * 1.1 ? "over" : kcal >= g.kcal * 0.9 ? (hit++, "hit") : "under"; }
+    if (dd?.workouts?.length) cls += " tr";
     cells += `<button class="${cls} ${k === t ? "today" : ""}" data-cal="${k}" ${k > t ? "disabled" : ""} aria-label="${k}${n ? ", " + r0(kcal) + " kcal" : ""}">${d}${dd && dd.water >= g.water ? "<i></i>" : ""}</button>`;
   }
   const title = first.toLocaleDateString("da-DK", { month:"long", year:"numeric" });
   $("#p-cal").innerHTML = `<div class="card glass">
     <div class="datebar" style="padding:0;margin-bottom:12px;border:0"><button id="calP" aria-label="Forrige måned">‹</button><div class="d" style="cursor:default">${title.charAt(0).toUpperCase() + title.slice(1)}</div><button id="calN" aria-label="Næste måned" style="visibility:${calM >= t.slice(0, 7) ? "hidden" : "visible"}">›</button></div>
     <div class="cal">${["M","T","O","T","F","L","S"].map(x => `<span class="h">${x}</span>`).join("")}${cells}</div>
-    <div class="legend"><span style="--c0:rgba(126,242,157,.75)">Ramt mål</span><span style="--c0:rgba(255,209,102,.6)">Under</span><span style="--c0:rgba(255,92,122,.6)">Over</span><span style="--c0:var(--water)">💧 vandmål</span></div></div>
+    <div class="legend"><span style="--c0:rgba(126,242,157,.75)">Ramt mål</span><span style="--c0:rgba(255,209,102,.6)">Under</span><span style="--c0:rgba(255,92,122,.6)">Over</span><span style="--c0:var(--water)">💧 vandmål</span><span style="--c0:#9d8cff">💪 træning</span></div></div>
     <div class="statrow"><div class="stat glass"><span>Dage logget</span><b>${logged}</b></div><div class="stat glass"><span>Ramt mål (±10 %)</span><b>${hit}</b></div>
     <div class="stat glass"><span>Gns. kcal</span><b>${logged ? r0(kc / logged).toLocaleString("da-DK") : "–"}</b></div><div class="stat glass"><span>Streak nu</span><b>🔥 ${streakInfo().s}</b></div></div>`;
   $("#calP").onclick = () => { const d = new Date(y, m - 2, 1, 12); calM = dkey(d).slice(0, 7); renderCal(); };
@@ -1506,6 +1898,7 @@ function coachContext(){
     `I dag (kl. ${new Date().getHours()}): ${r0(t.kcal)} kcal, protein ${r0(t.p)} g, kulhydrat ${r0(t.c)} g, fedt ${r0(t.f)} g, vand ${d.water} ml. Spist: ${eaten || "intet endnu"}.`,
     last7.length ? `Seneste 7 dage: gns. ${r0(last7.reduce((x, y) => x + y) / last7.length)} kcal over ${last7.length} loggede dage.` : "",
     a.ok ? `Beregnet reelt forbrug: ${a.tdee} kcal/dag, vægttrend ${fmtKg(a.weekly)} kg/uge.` : "",
+    (d.workouts || []).length ? `Træning i dag: ${d.workouts.map(w => w.name + " (" + w.min + " min, " + w.kcal + " kcal)").join(", ")}.` : "Ingen træning i dag endnu.",
     `Streak: ${streakInfo().s} dage.`].filter(Boolean).join("\n");
 }
 const COACH_Q = ["Hvad skal jeg spise i aften? 🍽️", "Hvordan får jeg mere protein? 💪", "Hvordan går min dag? 📊", "Jeg har trang til slik 😅", "Giv mig en sund snack under 200 kcal", "Motivér mig – jeg vil give op 😮‍💨"];
@@ -1698,6 +2091,7 @@ document.addEventListener("click", (ev) => { if (ev.target.closest("[data-weigh]
 
 /* ---------- profile ---------- */
 function renderProfile(){
+  $("#pEat").checked = !!S.profile.eatBack; $("#pVoice").checked = S.profile.voice !== false;
   renderCoachInfo();
   const p = S.profile;
   $("#pName").value = p.name; $("#pSex").value = p.sex; $("#pAge").value = p.age; $("#pH").value = p.h; $("#pW").value = p.w;
@@ -1709,7 +2103,7 @@ function formProfile(){
   return { ...S.profile, name:$("#pName").value.trim(), sex:$("#pSex").value, age:+$("#pAge").value || 35, h:+$("#pH").value || 175,
     w:parseFloat(String($("#pW").value).replace(",", ".")) || 75, act:+$("#pAct").value, goal:$("#goalSeg .on")?.dataset.g || "keep",
     kcal:+$("#pK").value || null, water:+$("#pWater").value || 2000, api:$("#pApi").value.trim(),
-    target:parseFloat(String($("#pTarget").value).replace(",", ".")) || null };
+    target:parseFloat(String($("#pTarget").value).replace(",", ".")) || null, eatBack:$("#pEat").checked, voice:$("#pVoice").checked };
 }
 const updRec = () => $("#recK").textContent = recommended(formProfile()).toLocaleString("da-DK") + " kcal";
 ["pSex","pAge","pH","pW","pAct"].forEach(id => $("#" + id).addEventListener("input", updRec));
@@ -1763,7 +2157,7 @@ const Sync = (() => {
   const sent = {};                      /* key -> JSON last written/received */
   const sentW = {};                     /* week photos: users/{uid}/weeks/{2026-W49} */
   const strip = (o) => { const { u, ...r } = o || {}; return JSON.stringify(r); };
-  const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights, recipes:S.recipes || [] });
+  const userDoc = () => ({ profile:S.profile, favorites:S.favorites, weights:S.weights, recipes:S.recipes || [], train:S.train || { progs:{}, active:"abs7" } });
   let state = "";
   const TITLES = { "":"Ikke logget ind – data kun på denne telefon", on:"Online · alt er gemt i skyen", busy:"Gemmer…", off:"Offline – gemmes på telefonen og synkroniseres, når nettet er tilbage", err:"Fejl ved synkronisering" };
   const dot = (cls) => {
@@ -1811,7 +2205,7 @@ const Sync = (() => {
     unsubs.push(ref.onSnapshot(snap => {
       const r = snap.data();
       if (r && (r.u || 0) > (S.meta?.u || 0)) {
-        S.profile = Object.assign({}, S.profile, r.profile || {}); S.favorites = r.favorites || []; S.weights = r.weights || []; S.recipes = r.recipes || [];
+        S.profile = Object.assign({}, S.profile, r.profile || {}); S.favorites = r.favorites || []; S.weights = r.weights || []; S.recipes = r.recipes || []; if (r.train) S.train = r.train;
         S.meta = { u:r.u }; sent.user = JSON.stringify(userDoc()); persist(); refresh();
       }
       if (firstUser) { firstUser = false; if (!r) sent.user = null; maybeReady(); }
@@ -1836,7 +2230,7 @@ const Sync = (() => {
   }
   const err = (e) => { dot("err"); console.warn(e); if (/permission/i.test(e.message)) toast("⚠️ Sky-synk: adgang nægtet – tjek Firestore-reglerne"); };
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-  function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderKitchen(); renderStreak(); }
+  function refresh(){ const v = $(".view.on")?.id.slice(2); if (v === "home") renderHome(); else if (v === "stats") renderStats(); else if (v === "favs") renderKitchen(); else if (v === "train") renderTrain(); renderStreak(); }
 
   function queue(){ if (!user || !ready) return; clearTimeout(timer); dot("busy"); timer = setTimeout(push, 800); }
   async function push(){
@@ -1895,7 +2289,7 @@ $("#cloudBtn").onclick = () => go("profile");
 function go(v){
   $$("nav [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  if (v === "home") renderHome(); if (v === "stats") renderProgress(); if (v === "favs") renderKitchen(); if (v === "profile") renderProfile();
+  if (v === "home") renderHome(); if (v === "stats") renderProgress(); if (v === "favs") renderKitchen(); if (v === "profile") renderProfile(); if (v === "train") renderTrain();
   scrollTo({ top:0, behavior:"smooth" });
 }
 $$("nav [data-v]").forEach(b => b.onclick = () => { buzz(8); go(b.dataset.v); });
