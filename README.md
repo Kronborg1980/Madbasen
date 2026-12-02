@@ -13,6 +13,11 @@ Tag et billede af din mad – AI'en finder retterne og regner kalorier, protein,
 - 📊 Statistik 7/30/90 dage, makrofordeling · ⚖️ Vægtudvikling med 7-dages trend, tempo, målvægt + ETA og historik
 - ☁️ Google-login + Firestore-synk (lokal først, virker offline) · 🟢/🔴 online-prik · 📲 installérbar PWA
 
+### v3
+- 💬 Dagens citat · 🤳 Ugebilleder med før/efter-skyder og ▶ afspil rejsen · 🗓️ Månedskalender (ramt/under/over)
+- 🤖 AI-coach chat med dine tal · 📋 Ugentligt check-in (reelt forbrug fra logs + vægttrend → nyt mål)
+- 🎤 Indtal mad · 🧾 Scan næringsdeklaration · 🛡️ Streak-skjold pr. 7 dage · 📬 Ugens rapport
+
 ## Opsætning
 1. **GitHub Pages:** Settings → Pages → Branch `main`, folder `/ (root)`.
 2. **Worker:** Cloudflare → Workers & Pages → Create → Import a repository → vælg `madbasen`, sæt *Root directory* til `worker`. Navnet bliver `madbasen-ai`.

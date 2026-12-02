@@ -58,6 +58,8 @@ export default {
     try { body = await req.json(); } catch { return json({ error: "bad json" }, 400, cors); }
     if (body.mode === "fridge") return fridge(env, body, cors);
     if (body.mode === "recipes") return recipes(env, body, cors);
+    if (body.mode === "coach") return coach(env, body, cors);
+    if (body.mode === "label") return label(env, body, cors);
     const text = typeof body.text === "string" ? body.text.trim().slice(0, 500) : "";
     const image = typeof body.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(body.image) && body.image.length < 2_500_000 ? body.image : "";
     const hint = typeof body.hint === "string" ? body.hint.trim().slice(0, 200) : "";
@@ -132,6 +134,54 @@ async function recipes(env, body, cors) {
       if (list.length) return json({ recipes: list, model: id }, 200, cors);
       errors.push(id + ": empty");
     } catch (e) { errors.push(id.split("/").pop() + ": " + String(e && e.message || e).slice(0, 160)); }
+  }
+  return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
+}
+
+const COACH_SYSTEM =
+  "Du er MadBasen-coachen: en varm, kompetent og ærlig dansk kostvejleder og personlig træner. Svar altid på dansk, kort (højst 120 ord), konkret og opmuntrende. " +
+  "Brug brugerens tal nedenfor når det er relevant. Giv konkrete madforslag med omtrentlige kalorier/protein. " +
+  "Anbefal aldrig ekstreme kure, faste i mange dage, under 1200 kcal (kvinder) / 1500 kcal (mænd) om dagen, udrensning eller kosttilskud som mirakelkur. " +
+  "Ved sygdom, medicin, graviditet, spiseforstyrrelser eller symptomer: vær støttende og henvis venligt til læge eller diætist. " +
+  "Skæld aldrig ud – ét måltid eller én dag ændrer ingenting. Brug gerne 1-2 emojis. Ingen markdown-overskrifter.";
+
+async function coach(env, body, cors) {
+  const q = typeof body.question === "string" ? body.question.trim().slice(0, 600) : "";
+  if (!q) return json({ error: "no question" }, 400, cors);
+  const ctx = typeof body.context === "string" ? body.context.slice(0, 1500) : "";
+  const hist = (Array.isArray(body.history) ? body.history : []).slice(-8)
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
+  const messages = [{ role: "system", content: COACH_SYSTEM + (ctx ? "\n\nBrugerens data lige nu:\n" + ctx : "") }, ...hist, { role: "user", content: q }];
+  const errors = [];
+  for (const id of ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct"]) {
+    try {
+      const answer = pick(await run(env, id, { messages, max_tokens: 700, temperature: 0.5 })).trim().slice(0, 2500);
+      return json({ answer, model: id }, 200, cors);
+    } catch (e) { errors.push(id.split("/").pop() + ": " + String(e && e.message || e).slice(0, 160)); }
+  }
+  return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
+}
+
+const LABEL_PROMPT =
+  "Billedet viser en næringsdeklaration (næringsindhold) på en fødevareemballage. Aflæs værdierne PR. 100 g (eller 100 ml). " +
+  "Svar KUN med JSON: {\"name\":\"produktnavn hvis synligt ellers tom\",\"kcal\":0,\"protein\":0,\"carbs\":0,\"fat\":0,\"sugar\":0,\"fiber\":0,\"salt\":0,\"serving\":0,\"drink\":false} " +
+  "hvor serving er portionsstørrelsen i gram hvis den står der (ellers 0). Står kun kJ, så omregn: kcal = kJ / 4,184. Gæt ikke – ukendte værdier er 0.";
+
+async function label(env, body, cors) {
+  const image = typeof body.image === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(body.image) && body.image.length < 2_500_000 ? body.image : "";
+  if (!image) return json({ error: "no image" }, 400, cors);
+  const errors = [];
+  for (const m of MODELS) {
+    try {
+      const out = await ask(env, m, LABEL_PROMPT, image);
+      const mm = out.match(/\{[\s\S]*\}/); if (!mm) { errors.push(m.id + ": no json"); continue; }
+      let o; try { o = JSON.parse(mm[0]); } catch { errors.push(m.id + ": bad json"); continue; }
+      const f = (v) => Math.max(0, Math.min(1000, Math.round((Number(String(v).replace(",", ".")) || 0) * 10) / 10));
+      const res = { name: String(o.name || "").slice(0, 60), kcal: f(o.kcal), protein: f(o.protein), carbs: f(o.carbs), fat: f(o.fat), sugar: f(o.sugar), fiber: f(o.fiber), salt: f(o.salt), serving: f(o.serving), drink: !!o.drink };
+      if (!res.kcal && !res.protein && !res.carbs && !res.fat) { errors.push(m.id + ": empty"); continue; }
+      return json({ ...res, model: m.id }, 200, cors);
+    } catch (e) { errors.push(m.id.split("/").pop() + ": " + String(e && e.message || e).slice(0, 160)); }
   }
   return json({ error: "ai", detail: errors.join(" | ").slice(0, 600) }, 502, cors);
 }
