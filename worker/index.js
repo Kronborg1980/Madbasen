@@ -18,7 +18,7 @@ const RULES =
   '{"meal":"kort dansk navn på måltidet","items":[{"name":"dansk navn","emoji":"🍞","grams":120,"kcal":250,"protein":8,"carbs":40,"fat":6,"drink":false}]}\n' +
   "Regler: én post pr. fødevare/drikkevare. grams = anslået spiselig vægt (ml for drikke). " +
   "kcal, protein, carbs og fat gælder for HELE den anslåede mængde (ikke pr. 100 g). " +
-  "Brug realistiske danske portioner og typiske næringsværdier. Sæt drink:true for drikkevarer. " +
+  "Brug realistiske danske portioner og typiske næringsværdier. Folk overvurderer ofte portioner på billeder: er du i tvivl, så vælg den MINDRE realistiske portion (en almindelig tallerken aftensmad er typisk 350-500 g i alt). Sæt drink:true for drikkevarer. " +
   "Hvis du ikke ser mad, returnér {\"meal\":\"\",\"items\":[]}.";
 
 const FRIDGE_PROMPT = "Billedet viser et køleskab, en fryser, et køkkenskab eller madvarer på et bord. List alle madvarer og råvarer du tydeligt kan se. " +

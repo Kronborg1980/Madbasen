@@ -510,7 +510,7 @@ svg.fig{display:block;width:100%;height:auto}
 (() => {
 "use strict";
 /* ---------- config ---------- */
-const APP_VERSION = "2026.12.02-5";   /* bump together with version.json on every release */
+const APP_VERSION = "2026.12.02-6";   /* bump together with version.json on every release */
 const DEFAULT_API = "https://madbasen-ai.kronborgnielsen.workers.dev";
 /* Google login inside the Android app needs the Firebase "Web client ID" (Authentication → Google) */
 const GOOGLE_WEB_CLIENT_ID = "1013755048721-7d583p7johqh6ffivbvq65iehteup3ff.apps.googleusercontent.com";
@@ -918,12 +918,18 @@ function review(res, opt={}){
   drawReview(opt.big);
 }
 function scaled(it){ const s = it.grams / it.base.g; return { kcal:it.base.k*s, p:it.base.p*s, c:it.base.c*s, f:it.base.f*s }; }
+function rowNums(row, it){ const v = scaled(it); $(".n", row).innerHTML = `<span><b>${r0(v.kcal)}</b> kcal</span><span>P ${r0(v.p)}</span><span>K ${r0(v.c)}</span><span>F ${r0(v.f)}</span>`; }
+function rTotals(){
+  const tot = R.items.reduce((a, x) => { const s = scaled(x); a.k += s.kcal; a.p += s.p; a.c += s.c; a.f += s.f; return a; }, { k:0, p:0, c:0, f:0 });
+  const el = $("#rSum"); if (el) el.innerHTML = `<span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b>`;
+}
 function drawReview(big){
   const tot = R.items.reduce((a, it) => { const v = scaled(it); a.k += v.kcal; a.p += v.p; a.c += v.c; a.f += v.f; return a; }, { k:0, p:0, c:0, f:0 });
   openSheet(`${big ? `<img class="preview" src="${big}" alt="">` : ""}
     <h2>${esc(R.title || "Dit måltid")}${R.demo ? '<span class="tag">demo – AI ikke forbundet</span>' : ""}</h2>
     ${dateChips(R.date, "rDate")}
     <div class="chips" id="mealChips">${MEALS.map(m => `<button class="chip ${m.id === R.meal ? "on" : ""}" data-m="${m.id}">${m.e} ${m.name}</button>`).join("")}</div>
+    ${R.items.length ? `<div class="chips" id="rPort"><span class="small" style="align-self:center;white-space:nowrap">Hele måltidet:</span>${[[.5,"½"],[.75,"¾"],[1,"1×"],[1.25,"1¼"],[1.5,"1½"]].map(([f, l]) => `<button class="chip ${R.port === f ? "on" : ""}" data-pf="${f}">${l}</button>`).join("")}</div>` : ""}
     <div id="rItems">${R.items.map((it, i) => { const v = scaled(it); const max = Math.max(500, it.base.g * 3); return `
       <div class="ritem" data-i="${i}">
         <div class="h"><span class="em">${esc(it.emoji)}</span><input value="${esc(it.name)}" data-k="name"><button class="x" data-del="${i}" aria-label="Fjern">✕</button></div>
@@ -932,7 +938,7 @@ function drawReview(big){
       </div>`; }).join("")}</div>
     <button class="add chip" id="addItem" style="margin-bottom:12px">+ Tilføj fødevare</button>
     ${R.big || R.text ? `<div class="fix"><input id="fixTxt" placeholder="Forkert? fx 'det er havregryn, ikke ris'"><button id="fixGo">🔁 Ret</button></div>` : ""}
-    <div class="sum"><span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b></div>
+    <div class="sum" id="rSum"><span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b></div>
     <div class="two"><button class="btn ghost" id="favT">${R.fav ? "⭐ Favorit" : "☆ Gem som favorit"}</button><button class="btn" id="saveMeal">Gem måltid</button></div>`);
   const box = $("#rItems");
   box.oninput = (ev) => {
@@ -941,10 +947,21 @@ function drawReview(big){
     if (k === "name") { it.name = ev.target.value; return; }
     it.grams = Math.max(0, r0(ev.target.value));
     if (k === "range") $("[data-k=grams]", row).value = it.grams; else $("[data-k=range]", row).value = it.grams;
-    const v = scaled(it);
-    $(".n", row).innerHTML = `<span><b>${r0(v.kcal)}</b> kcal</span><span>P ${r0(v.p)}</span><span>K ${r0(v.c)}</span><span>F ${r0(v.f)}</span>`;
-    const tot = R.items.reduce((a, x) => { const s = scaled(x); a.k += s.kcal; a.p += s.p; a.c += s.c; a.f += s.f; return a; }, { k:0, p:0, c:0, f:0 });
-    $(".sum").innerHTML = `<span>I alt<br><span class="small">P ${r0(tot.p)} · K ${r0(tot.c)} · F ${r0(tot.f)} g</span></span><b>${r0(tot.k)} kcal</b>`;
+    R.port = null; $$("#rPort .chip").forEach(c => c.classList.remove("on"));
+    rowNums(row, it); rTotals();
+  };
+  /* scale every item from the AI's estimate in one tap */
+  const rp = $("#rPort");
+  if (rp) rp.onclick = (ev) => {
+    const c = ev.target.closest("[data-pf]"); if (!c) return;
+    R.port = +c.dataset.pf; buzz(8);
+    $$("#rPort .chip").forEach(x => x.classList.toggle("on", x === c));
+    $$("#rItems .ritem").forEach(row => {
+      const it = R.items[+row.dataset.i]; it.grams = Math.max(1, Math.round(it.base.g * R.port / 5) * 5);
+      const rg = $("[data-k=range]", row); if (+rg.max < it.grams) rg.max = it.grams * 2;
+      rg.value = it.grams; $("[data-k=grams]", row).value = it.grams; rowNums(row, it);
+    });
+    rTotals();
   };
   box.onclick = (ev) => { const d = ev.target.closest("[data-del]"); if (d) { R.items.splice(+d.dataset.del, 1); drawReview(big); } };
   $("#mealChips").onclick = (ev) => { const c = ev.target.closest("[data-m]"); if (c) { R.meal = c.dataset.m; $$(".chip", $("#mealChips")).forEach(x => x.classList.toggle("on", x === c)); } };
